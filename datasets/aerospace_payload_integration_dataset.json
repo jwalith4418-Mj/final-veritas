@@ -1,0 +1,893 @@
+{
+  "case_study_id": "CS-AERO-001",
+  "slug": "aerospace_payload_integration",
+  "title": "SmallSat Propulsion & Payload Integration",
+  "domain": "Commercial Aerospace & Space Systems",
+  "standards_and_regulations": [
+    "ECSS-E-ST-32C",
+    "NASA-STD-7009A",
+    "AIAA S-120A"
+  ],
+  "source_document": "ICD_SmallSat_Bus1_revC.md",
+  "structured_requirements": [
+    {
+      "requirement_id": "REQ-AERO-001",
+      "section": "p4 \u00a73.2.1",
+      "text": "The dry mass of Bus 1 shall not exceed 150 kg.",
+      "verbatim_source_quote": "The dry mass of Bus 1 shall not exceed 150 kg.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Bus_1",
+      "property": "dry_mass",
+      "bound": "<= 150 kg",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-AERO-002",
+      "section": "p11 \u00a77.4.3",
+      "text": "The dry mass of Bus 1 shall be at least 180 kg.",
+      "verbatim_source_quote": "The dry mass of Bus 1 shall be at least 180 kg.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Bus_1",
+      "property": "dry_mass",
+      "bound": ">= 180 kg",
+      "seeded_defect": true,
+      "defect_class": "bound_conflict"
+    },
+    {
+      "requirement_id": "REQ-AERO-003",
+      "section": "p6 \u00a74.1",
+      "text": "The yield strength of Bracket 42 shall be at least 250 MPa.",
+      "verbatim_source_quote": "The yield strength of Bracket 42 shall be at least 250 MPa.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Bracket_42",
+      "property": "yield_strength",
+      "bound": ">= 250 MPa",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-AERO-004",
+      "section": "p8 \u00a75.2",
+      "text": "The power draw of Actuator 1 shall not exceed 45 W.",
+      "verbatim_source_quote": "The power draw of Actuator 1 shall not exceed 45 W.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Actuator_1",
+      "property": "power_draw",
+      "bound": "<= 45 W",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-AERO-005",
+      "section": "p15 \u00a79.1",
+      "text": "The clearance of Mount 12 shall be at least 2 mm.",
+      "verbatim_source_quote": "The clearance of Mount 12 shall be at least 2 mm.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Mount_12",
+      "property": "clearance",
+      "bound": ">= 2 mm",
+      "seeded_defect": false
+    }
+  ],
+  "celv_proposition_bindings": [
+    {
+      "requirement_id": "REQ-AERO-001",
+      "statement": "The dry mass of Bus 1 shall not exceed 150 kg.",
+      "proposition_raw": "Bus_1.dry_mass <= 150[kg]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              -150,
+              1
+            ],
+            [
+              [
+                [
+                  "Bus_1.dry_mass",
+                  1,
+                  1
+                ]
+              ],
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Bus_1.dry_mass",
+          "unit": "kg",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-AERO-002",
+      "statement": "The dry mass of Bus 1 shall be at least 180 kg.",
+      "proposition_raw": "Bus_1.dry_mass >= 180[kg]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              180,
+              1
+            ],
+            [
+              [
+                [
+                  "Bus_1.dry_mass",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Bus_1.dry_mass",
+          "unit": "kg",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-AERO-003",
+      "statement": "The yield strength of Bracket 42 shall be at least 250 MPa.",
+      "proposition_raw": "Bracket_42.yield_strength >= 250[MPa]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              250000000,
+              1
+            ],
+            [
+              [
+                [
+                  "Bracket_42.yield_strength",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Bracket_42.yield_strength",
+          "unit": "MPa",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-AERO-004",
+      "statement": "The power draw of Actuator 1 shall not exceed 45 W.",
+      "proposition_raw": "Actuator_1.power_draw <= 45[W]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              -45,
+              1
+            ],
+            [
+              [
+                [
+                  "Actuator_1.power_draw",
+                  1,
+                  1
+                ]
+              ],
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Actuator_1.power_draw",
+          "unit": "W",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-AERO-005",
+      "statement": "The clearance of Mount 12 shall be at least 2 mm.",
+      "proposition_raw": "Mount_12.clearance >= 2[mm]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              1,
+              500
+            ],
+            [
+              [
+                [
+                  "Mount_12.clearance",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Mount_12.clearance",
+          "unit": "mm",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    }
+  ],
+  "unsat_core_witness": {
+    "type": "unsat_core",
+    "decision_procedure": "Linear Real Arithmetic / Fourier-Motzkin (veritas.celv.lra)",
+    "independent_verifier": "lra.check_core",
+    "explanation": "These 2 statements cannot all be true at once:\n  - Bus_1.dry_mass <= 150[kg]\n  - Bus_1.dry_mass >= 180[kg]",
+    "cores": [
+      {
+        "clause_literals": [
+          "Bus_1.dry_mass <= 150[kg]",
+          "Bus_1.dry_mass >= 180[kg]",
+          "Bracket_42.yield_strength >= 250[MPa]",
+          "Actuator_1.power_draw <= 45[W]",
+          "Mount_12.clearance >= 2[mm]"
+        ],
+        "core_literals": [
+          "Bus_1.dry_mass <= 150[kg]",
+          "Bus_1.dry_mass >= 180[kg]"
+        ],
+        "core_indices": [
+          0,
+          1
+        ]
+      }
+    ],
+    "conflicting_requirement_ids": [
+      "REQ-AERO-001",
+      "REQ-AERO-002"
+    ]
+  },
+  "proof_certificate": {
+    "v": "2.0.0",
+    "judgment_id": "b3:92514a18c7549a259d275622ae5bf1bc8b02fb3e54d88c7d5919bd9479f90daa",
+    "judgment": {
+      "v": "2.0.0",
+      "kind": "CONSISTENCY",
+      "proposition": [
+        "and",
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                1,
+                500
+              ],
+              [
+                [
+                  [
+                    "Mount_12.clearance",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                180,
+                1
+              ],
+              [
+                [
+                  [
+                    "Bus_1.dry_mass",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                250000000,
+                1
+              ],
+              [
+                [
+                  [
+                    "Bracket_42.yield_strength",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                -45,
+                1
+              ],
+              [
+                [
+                  [
+                    "Actuator_1.power_draw",
+                    1,
+                    1
+                  ]
+                ],
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                -150,
+                1
+              ],
+              [
+                [
+                  [
+                    "Bus_1.dry_mass",
+                    1,
+                    1
+                  ]
+                ],
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Actuator_1.power_draw",
+          "unit": "W",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "Bracket_42.yield_strength",
+          "unit": "MPa",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "Bus_1.dry_mass",
+          "unit": "kg",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "Mount_12.clearance",
+          "unit": "mm",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ],
+      "assumptions": [],
+      "profile": "core"
+    },
+    "verdict": {
+      "verdict": "FAIL",
+      "assurance": "A0",
+      "margin": null,
+      "witness": {
+        "type": "unsat_core",
+        "cores": [
+          {
+            "clause_literals": [
+              "Bus_1.dry_mass <= 150[kg]",
+              "Bus_1.dry_mass >= 180[kg]",
+              "Bracket_42.yield_strength >= 250[MPa]",
+              "Actuator_1.power_draw <= 45[W]",
+              "Mount_12.clearance >= 2[mm]"
+            ],
+            "core_literals": [
+              "Bus_1.dry_mass <= 150[kg]",
+              "Bus_1.dry_mass >= 180[kg]"
+            ],
+            "core_indices": [
+              0,
+              1
+            ]
+          }
+        ],
+        "explanation": "These 2 statements cannot all be true at once:\n  - Bus_1.dry_mass <= 150[kg]\n  - Bus_1.dry_mass >= 180[kg]"
+      },
+      "missing": [],
+      "reason": "UNSATISFIABLE",
+      "interval": null,
+      "proof": {
+        "type": "unsat_core",
+        "cores": [
+          {
+            "clause_literals": [
+              "Bus_1.dry_mass <= 150[kg]",
+              "Bus_1.dry_mass >= 180[kg]",
+              "Bracket_42.yield_strength >= 250[MPa]",
+              "Actuator_1.power_draw <= 45[W]",
+              "Mount_12.clearance >= 2[mm]"
+            ],
+            "core_literals": [
+              "Bus_1.dry_mass <= 150[kg]",
+              "Bus_1.dry_mass >= 180[kg]"
+            ],
+            "core_indices": [
+              0,
+              1
+            ]
+          }
+        ],
+        "rechecked": true
+      },
+      "checker": "L2.lra",
+      "checker_version": "1.0.0"
+    },
+    "assurance": "A0",
+    "conditions": [],
+    "derivation": [
+      {
+        "stage": "canonicalisation",
+        "detail": "C(J) = b3:92514a18c75; fragment QF_LRA",
+        "assurance": "A0",
+        "preservation": "by-construction"
+      },
+      {
+        "stage": "planning",
+        "detail": "policy b3:af0e715c107 -> L0.units>L2.lra",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "L0.units",
+        "detail": "PASS at A0",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "L2.lra",
+        "detail": "FAIL (UNSATISFIABLE) at A0",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "verdict-selection",
+        "detail": "selected L2.lra -> FAIL",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "faithfulness",
+        "detail": "authored directly in CEL-V; no NL bridge crossed",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      }
+    ],
+    "replay": {
+      "judgment": {
+        "v": "2.0.0",
+        "kind": "CONSISTENCY",
+        "proposition": [
+          "and",
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  1,
+                  500
+                ],
+                [
+                  [
+                    [
+                      "Mount_12.clearance",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  180,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "Bus_1.dry_mass",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  250000000,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "Bracket_42.yield_strength",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  -45,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "Actuator_1.power_draw",
+                      1,
+                      1
+                    ]
+                  ],
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  -150,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "Bus_1.dry_mass",
+                      1,
+                      1
+                    ]
+                  ],
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ]
+        ],
+        "bindings": [
+          {
+            "symbol": "Actuator_1.power_draw",
+            "unit": "W",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "Bracket_42.yield_strength",
+            "unit": "MPa",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "Bus_1.dry_mass",
+            "unit": "kg",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "Mount_12.clearance",
+            "unit": "mm",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          }
+        ],
+        "assumptions": [],
+        "profile": "core"
+      },
+      "seed": 0,
+      "checker_id": "L2.lra",
+      "checker_version": "1.0.0",
+      "policy_table_hash": "b3:af0e715c10733c333f41f7a6452713dff3a941e9314b8e250e8bb77971b1b881",
+      "library_snapshot": "b3:033bd6cdd89de9c32c82b9202b6694be8611c03bea7635c9e7f35879ba57e2a2",
+      "runtime_digest": "b3:225df15914568de7bae1eb3fddf99f44728bedf9d1e806110050b05486c20a9d",
+      "timeout_steps": 20000
+    },
+    "frontier": [
+      {
+        "kind": "library",
+        "ref": "certified.constants",
+        "version": "b3:033bd6cdd89de9c"
+      }
+    ],
+    "epoch": "e0",
+    "id": "b3:b02eb79f635d4ad16a7232f27ac248d8284c3a93a253c17f2bfb7c1409dfd209",
+    "attestations": [],
+    "validity": "current",
+    "rendered": "(Bus_1.dry_mass <= 150[kg] and Bus_1.dry_mass >= 180[kg] and Bracket_42.yield_strength >= 250[MPa] and Actuator_1.power_draw <= 45[W] and Mount_12.clearance >= 2[mm])",
+    "kind_question": "Are these assertions mutually satisfiable?",
+    "assurance_meaning": "Proved: a theorem of the declared theory, with an independently checkable proof object.",
+    "trust_boundary_step": null,
+    "reading": "FAIL for a CONSISTENCY judgment (Are these assertions mutually satisfiable?) at assurance A0 (Proved: a theorem of the declared theory, with an independently checkable proof object.) \u2014 reproducible from replay bundle b3:cb6be619858, unconditionally, as of epoch e0."
+  },
+  "metrics_payload": {
+    "case_study_id": "CS-AERO-001",
+    "total_statements_processed": 5,
+    "readable_statements": 5,
+    "formalized_coverage_percent": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "false_positives": 0,
+    "seeded_defects_count": 1,
+    "detected_defects_count": 1,
+    "solver_execution_time_ms": 11.664,
+    "assurance_class": "A0",
+    "assurance_meaning": "Proved: a theorem of the declared theory, with an independently checkable proof object.",
+    "verdict_kind": "FAIL",
+    "certificate_id": "b3:b02eb79f635d4ad16a7232f27ac248d8284c3a93a253c17f2bfb7c1409dfd209",
+    "replay_policy_hash": "b3:af0e715c10733c333f41f7a6452713dff3a941e9314b8e250e8bb77971b1b881",
+    "offline_replay_survived": true
+  }
+}

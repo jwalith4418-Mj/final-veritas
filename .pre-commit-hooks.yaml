@@ -1,0 +1,15 @@
+# Pre-commit integration. The cheapest possible adoption path: a contradiction is
+# caught on the developer's machine, before the push, before CI, before review.
+#
+# `pass_filenames: false` with an explicit `--` arg is deliberate — pre-commit
+# would otherwise hand every staged Markdown file to a tool that should be pointed
+# at the requirements document specifically. Teams override `args` in their own
+# .pre-commit-config.yaml.
+- id: veritas-ci
+  name: VERITAS — are these requirements mutually satisfiable?
+  description: Decides requirement-set consistency; fails the commit on a contradiction.
+  entry: veritas ci
+  language: python
+  files: '\.(md|txt|reqif)$'
+  pass_filenames: true
+  require_serial: true

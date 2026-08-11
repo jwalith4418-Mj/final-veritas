@@ -1,0 +1,97 @@
+{
+  "acts": [
+    {
+      "claim": "The input problem \u2014 not the solver \u2014 is what makes verification expensive.",
+      "highlight": "A requirement the model invents cannot get in: entry requires a quote that exists.",
+      "lines": [
+        "  5 statements extracted | quote-grounded 5/5 against the source | 0 rejected by the gate",
+        "",
+        "    p4   \u00a73.2.1    The dry mass of Bus 1 shall not exceed 150 kg.",
+        "    p11  \u00a77.4.3    The dry mass of Bus 1 shall be at least 180 kg.",
+        "    \u2026 and 2 more"
+      ],
+      "n": 1,
+      "title": "The document nobody structured"
+    },
+    {
+      "claim": "The verdict is a proof object, not a model's opinion.",
+      "highlight": "<ms>, and it names the two statements responsible. A reviewer finds this in an afternoon. Sometimes.",
+      "lines": [
+        "    - Bus_1.dry_mass >= 180[kg]",
+        "    - Bus_1.dry_mass <= 150[kg]",
+        "",
+        "  UNSAT | minimal core | assurance A0 | coverage 100%",
+        "  These two are seven pages apart in the source document."
+      ],
+      "n": 2,
+      "title": "The contradiction"
+    },
+    {
+      "claim": "The model proposes. The decision procedure disposes. Always.",
+      "highlight": "Every other AI demo shows a model succeeding. This one shows a model being wrong \u2014 and caught, before a human saw it.",
+      "lines": [
+        "  round 1  [REJECT]  ->  dry_mass >= 160[kg]",
+        "           solver: REJECTED_UNSAT. the set is still unsatisfiable with this edit applied",
+        "           model (untrusted): \"Relax the rev-C floor toward the original allocation; 160 ...\"",
+        "  round 2  [ACCEPT]  ->  dry_mass >= 145[kg]",
+        "           model (untrusted): \"The 180 kg floor is a derived rev-C allocation, not a phys...\"",
+        "",
+        "  Accepted proves satisfiability. NOT that the edit is the correct engineering choice \u2014",
+        "  that needs a human signature (A3)."
+      ],
+      "n": 3,
+      "title": "The model is wrong. It is caught."
+    },
+    {
+      "claim": "The expensive part of a change is never the change.",
+      "highlight": "<ms> of graph reachability instead of a three-week review meeting.",
+      "lines": [
+        "  1 supplier number changed  \u2192  8 downstream judgments across 3 companies",
+        "",
+        "    \u2717 OrbitalWorks:bracket stress within 1.5x margin of supplier yield",
+        "    \u2717 Meridian:range-safety structural case closed",
+        "    ... and 6 more, including the prime's flight certification basis"
+      ],
+      "n": 4,
+      "title": "Blast radius"
+    },
+    {
+      "claim": "A model may write the prose. It may not invent a number.",
+      "highlight": "We cannot show you a savings number today. Our own firewall deletes it. That is the product.",
+      "lines": [
+        "  The model wrote this, and every numeral in it was checked:",
+        "    \"Two requirements for the same mass cannot both hold; release is blocked\"",
+        "",
+        "  Now we feed it a flattering draft about ourselves, on purpose:",
+        "    \"Verification saved an estimated $4.2 million and 11 weeks of schedule\"",
+        "    -> REJECTED. destroyed, never reached the reader",
+        "",
+        "  Evidence pack exported: DO-178C \u2014 4 clause(s) with evidence, 1 partial, 1 not addressed, of 6 mapped"
+      ],
+      "n": 5,
+      "title": "The firewall eats our own pitch"
+    }
+  ],
+  "evidence_pack_digest": "sha256:d6f02b9c4d127b2c050c0f4858bed5f0ad4e6511121973cfbb6e77eb74edd5bd",
+  "exit_code": 0,
+  "live_model": false,
+  "model_abstained": false,
+  "schema": 1,
+  "usage": {
+    "estimated_usd": 0.004051,
+    "per_model": {
+      "gemini-2.5-flash": {
+        "cache_hits": 0,
+        "calls": 4,
+        "candidate_tokens": 970,
+        "estimate_basis": "published list price; may be stale; no decision depends on it",
+        "estimated_usd": 0.004051,
+        "prompt_tokens": 5420,
+        "thought_tokens": 0,
+        "total_tokens": 6390
+      }
+    },
+    "total_calls": 4,
+    "total_tokens": 6390
+  }
+}

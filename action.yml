@@ -1,0 +1,158 @@
+# A GitHub Action, because adoption friction is the gap between a good tool and a
+# used one. The whole integration story for the first year is this file: a team
+# adds six lines to a workflow and every pull request that touches a requirements
+# document is checked before a human reads it.
+#
+# Two deliberate choices worth defending:
+#
+#   * `model-api-key` is OPTIONAL and the action does not degrade without it.
+#     With no key the deterministic N=3 fleet runs at full strength and every
+#     verdict is still available; what degrades is *coverage* — which documents
+#     can be read — never correctness. An action that silently required a
+#     third-party API to gate a merge would have made that API load-bearing for a
+#     safety process, which is the failure this project exists to prevent.
+#
+#   * The key input is vendor-neutral. A buyer with a Google contract and a
+#     buyer with an Azure/OpenAI contract are both customers, and neither should
+#     have to fork this file. `veritas interchange` proves the verdicts do not
+#     move with the vendor, which makes this a procurement field, not a
+#     technical one.
+#
+#   * SARIF is uploaded rather than printed. Findings land in the Security tab
+#     and inline on the diff, where an engineer is already looking, instead of in
+#     a log nobody opens. `fail-on-error` defaults to true because a contradiction
+#     in a requirements set is not a style warning.
+
+name: VERITAS requirements check
+description: >-
+  Decide whether a requirements document is self-consistent, and fail the pull
+  request if it is not. Contradictions come back as a minimal core in English.
+author: VERITAS
+
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  file:
+    description: Requirements file to check (.md, .txt, .reqif, .xml)
+    required: true
+    default: requirements.md
+  profile:
+    description: 'Obligation profile: core | space | tender'
+    required: false
+    default: core
+  sarif:
+    description: Path to write SARIF 2.1.0
+    required: false
+    default: veritas.sarif
+  upload-sarif:
+    description: Upload the SARIF to the GitHub code-scanning API
+    required: false
+    default: 'true'
+  fail-on-error:
+    description: Exit non-zero on error-level findings
+    required: false
+    default: 'true'
+  evidence-pack:
+    description: >-
+      Optional standard to export an evidence pack for, uploaded as an artifact:
+      iso26262 | do178c | iec61508 | euaiact
+    required: false
+    default: ''
+  model-provider:
+    description: >-
+      OPTIONAL. google | openai | anthropic. Defaults to whichever key is
+      present. The verdicts do not depend on this choice — `veritas interchange`
+      proves it — so it is a procurement decision, not a technical one.
+    required: false
+    default: ''
+  model-api-key:
+    description: >-
+      OPTIONAL. Enables PDF/scan ingestion and adds one untrusted voter to the
+      formalisation fleet. Absent, everything still runs deterministically:
+      what degrades is which documents can be read, never correctness.
+    required: false
+    default: ''
+  python-version:
+    description: Python version
+    required: false
+    default: '3.12'
+
+outputs:
+  exit-code:
+    description: 0 clean, 1 error-level findings, 2 usage error
+    value: ${{ steps.check.outputs.exit-code }}
+  coverage:
+    description: Fraction of assertions the fleet could formalise
+    value: ${{ steps.check.outputs.coverage }}
+  contradictions:
+    description: Number of set-level contradictions found
+    value: ${{ steps.check.outputs.contradictions }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install VERITAS
+      shell: bash
+      run: python -m pip install --quiet -e "${{ github.action_path }}"
+
+    - name: Report which plane is live
+      shell: bash
+      env:
+        VERITAS_MODEL_PROVIDER: ${{ inputs.model-provider }}
+        GEMINI_API_KEY: ${{ inputs.model-api-key }}
+        OPENAI_API_KEY: ${{ inputs.model-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.model-api-key }}
+      run: veritas model-status
+
+    - name: Check requirements
+      id: check
+      shell: bash
+      env:
+        VERITAS_MODEL_PROVIDER: ${{ inputs.model-provider }}
+        GEMINI_API_KEY: ${{ inputs.model-api-key }}
+        OPENAI_API_KEY: ${{ inputs.model-api-key }}
+        ANTHROPIC_API_KEY: ${{ inputs.model-api-key }}
+      run: |
+        set +e
+        veritas ci "${{ inputs.file }}" \
+          --profile "${{ inputs.profile }}" \
+          --sarif "${{ inputs.sarif }}" \
+          --metrics veritas-metrics.json
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ -f veritas-metrics.json ]; then
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+        import json, os
+        m = json.load(open("veritas-metrics.json"))
+        print(f"coverage={m.get('coverage', 0)}")
+        print(f"contradictions={m.get('contradictions', 0)}")
+        PY
+        fi
+        if [ "${{ inputs.fail-on-error }}" = "true" ] && [ "$code" -ne 0 ]; then
+          exit "$code"
+        fi
+
+    - name: Upload SARIF
+      if: ${{ always() && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif }}
+
+    - name: Export evidence pack
+      if: ${{ always() && inputs.evidence-pack != '' }}
+      shell: bash
+      run: veritas evidence-pack "${{ inputs.evidence-pack }}" "${{ inputs.file }}" --out evidence-pack.md
+
+    - name: Upload evidence pack
+      if: ${{ always() && inputs.evidence-pack != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: veritas-evidence-pack
+        path: evidence-pack.md

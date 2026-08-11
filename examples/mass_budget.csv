@@ -1,0 +1,6 @@
+item,value,unit,source
+Structure,42,kg,CAD-rev-C#L14
+Avionics,11.5,kg,supplier-DS-rev-B#p4
+Harness,3,kg,CAD-rev-C#L61
+harness,3,kg,estimate-2026-03
+Propulsion,18,kg,CAD-rev-C#L77

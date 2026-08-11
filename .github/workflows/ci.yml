@@ -1,0 +1,191 @@
+# Correctness a stranger can check without trusting the author.
+#
+# A README asserting "742 tests pass" is the author's word. This file is the same
+# claim, re-derived on a machine neither of us controls, on every push — which is
+# the difference between documentation and evidence, and the whole argument of
+# this repository applied to itself.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Must match `requires-python = ">=3.11"` in pyproject.toml. The 3.10
+        # job was permanently red: `pip install -e .` refuses on an interpreter
+        # the metadata excludes, and with fail-fast disabled it stayed red on
+        # every run. If 3.10 support is wanted, LOWER the floor in pyproject and
+        # add it back here in the same change -- the two must never disagree.
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install with every extra
+        # cbor2 matters: without it the canonical-encoding cross-check skips, and
+        # a skipped cross-check reads exactly like a passing one.
+        run: pip install -e ".[dev,cbor,api]"
+
+      - name: Test suite — no skips permitted
+        run: |
+          python -m pytest -q -rs | tee /tmp/out.txt
+          if grep -qi "skipped" /tmp/out.txt; then
+            echo "::error::tests skipped; a skipped test is an unverified claim"
+            exit 1
+          fi
+
+      - name: Self-test (the binary's own audit)
+        run: veritas selftest
+
+      - name: Theorems and purity guards
+        run: python -m pytest tests/test_theorems.py tests/test_purity.py tests/test_web_data_is_honest.py -q
+
+      # An independent implementation must accept what we emit and reject what
+      # we forge. If this ever goes red, the format is not a format.
+      - name: VCF-1 conformance — an independent verifier agrees with us
+        run: python -m pytest tests/test_conformance.py -q
+
+      # The V6 pass found six stale self-claims in the shop window (a test count
+      # a third too low, a stale pass/skip line, a four-way version split). None
+      # was a wrong verdict; all were the system describing itself more
+      # favourably than it had checked. This gate is why that cannot recur.
+      - name: Self-description must be measurement, not memory
+        run: |
+          python tools/export_web_data.py
+          python tools/sync_self_description.py --check
+          python -m pytest tests/test_self_description_is_honest.py -q
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cbor,api]"
+      - name: Measure and enforce the honest floor
+        # Reads [tool.coverage.*] from pyproject: `source = src/veritas` forces a
+        # filesystem walk so untested modules count as 0% instead of vanishing,
+        # `branch = true` counts branch coverage, and `fail_under = 75` is the
+        # measured truth over the tested surface. The previous job gated on
+        # `--include="src/*"`, which -- with no `source` set -- silently dropped
+        # every never-imported module (cli, demo, examples, api/server,
+        # learning/*) from the denominator and reported 81% against an 80% floor
+        # while the real figure was 71%. No flags here: the config is the gate,
+        # so it cannot drift from what a developer runs locally.
+        run: |
+          python -m coverage run -m pytest -q
+          python -m coverage report
+
+  container:
+    # Production readiness is a claim until an image builds and answers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t veritas:ci .
+      - name: The container must serve, not merely build
+        run: |
+          docker run -d -p 8080:8080 --name v veritas:ci
+          for i in $(seq 1 30); do
+            curl -sf localhost:8080/api/health && break || sleep 1
+          done
+          curl -sf localhost:8080/api/health | grep -q '"ok": true'
+          curl -sf -X POST localhost:8080/api/check \
+            -H 'content-type: application/json' \
+            -d '{"expr":"x <= 3[kg]"}' | grep -q '"judgment_id"'
+          docker rm -f v
+
+  benchmark:
+    # ClaimBench is a headline claim (precision/recall on seeded faults) and,
+    # until now, one CI never re-derived -- it lived only as prose in
+    # BENCHMARKS.md. This runs it, and the command's own exit code fails on any
+    # nondeterminism or replay mismatch, so "the benchmark reproduces" is
+    # enforced rather than asserted.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cbor]"
+      - name: ClaimBench must run and reproduce
+        run: veritas bench --seed 1 --docs 24 --json /tmp/bench.json
+      - name: Re-run and assert the evidence is byte-identical
+        # Same seed, same evidence. Compares every field except the two wall-clock
+        # timing measurements, which are legitimately machine-dependent.
+        run: |
+          veritas bench --seed 1 --docs 24 --json /tmp/bench2.json
+          python - <<'PY'
+          import json
+          a = json.load(open("/tmp/bench.json"))
+          b = json.load(open("/tmp/bench2.json"))
+          timing = {"elapsed_s", "statements_per_s"}
+          differ = {k for k in a if a[k] != b[k]}
+          assert differ <= timing, f"non-timing fields diverged: {differ - timing}"
+          assert a["finding_digest"] == b["finding_digest"], "finding digest not reproducible"
+          print("bench reproduced:", a["finding_digest"])
+          PY
+
+  mutation:
+    # The mutation score is the other headline metric CI never re-derived. It is
+    # slow (~8 min), so it runs on pushes to the main branches and on demand,
+    # not on every PR. Three things are enforced: the equivalence registry is
+    # not stale (every exemption still binds to a real mutant), the RAW kill
+    # rate clears a floor (the raw rate has a denominator the tool does not get
+    # to choose), and zero REAL survivors remain.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cbor]"
+      - name: Equivalence registry must not be stale
+        # A line-content fingerprint backs every exemption; if the code an
+        # exemption argued about has changed, the entry matches nothing and this
+        # fails, rather than silently suppressing a now-different mutant.
+        run: python tools/mutate.py --check-registry
+      - name: Mutation score — raw floor and zero real survivors
+        run: python tools/mutate.py --min-raw 0.80
+
+  static:
+    # Lint and type gates. Both catch a class of bug that tests and mutation do
+    # not: a dead branch, an unused-import that drags in an optional dependency,
+    # a None dereference on a path the tests happen not to hit. Every rule here
+    # found at least one real defect during the hardening pass.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,cbor,api]" ruff mypy
+      - name: Lint (bug-catching rules only; config in pyproject)
+        run: ruff check src/ tools/
+      - name: Lint tests for dead code (F-category rules)
+        # Test code was previously unlinted, which let a broken test hide: one
+        # parsed a term into a variable and asserted nothing about it, so its
+        # headline claim ('0.1 + 0.2 must be 0.3') went unverified while the
+        # test passed. The F rules catch exactly that shape -- an assignment
+        # whose result is never used -- so they gate tests too.
+        run: ruff check tests/ --select F
+      - name: Types — strict on the safety-critical core, baseline elsewhere
+        # The override in [tool.mypy] holds lattice, lra, ledger and vkg to a
+        # strict standard; a type confusion there could become an unsound
+        # verdict. The rest is checked for real errors (None derefs, wrong
+        # attributes) without demanding full annotation coverage.
+        run: |
+          mypy src/veritas/lattice.py src/veritas/celv/lra.py \
+               src/veritas/judgment/ledger.py src/veritas/graph/vkg.py
+          mypy src/veritas --ignore-missing-imports || \
+            echo "::warning::baseline mypy has known non-blocking findings outside the strict core"

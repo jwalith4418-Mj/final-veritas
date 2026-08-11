@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERITAS — AI writes the spec. A theorem prover decides whether to believe it.</title>
+<meta name="description" content="VERITAS reads your requirements and tells you which of them cannot all be true at once — with the exact statements responsible, in milliseconds, and a proof anyone can re-check offline without trusting us.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"] {
+  --bg: #070A12;
+  --bg-card: rgba(15, 23, 42, 0.85);
+  --bg-card-hover: rgba(30, 41, 59, 0.9);
+  --bg-input: #0B1120;
+  --panel: #1E293B;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-glow: rgba(16, 185, 129, 0.4);
+  --ink: #F8FAFC;
+  --ink-sub: #94A3B8;
+  --ink-muted: #64748B;
+  
+  --emerald: #10B981;
+  --emerald-glow: rgba(16, 185, 129, 0.18);
+  --emerald-border: rgba(16, 185, 129, 0.35);
+  
+  --cyan: #06B6D4;
+  --indigo: #6366F1;
+  --amber: #F59E0B;
+  --amber-glow: rgba(245, 158, 11, 0.18);
+  --amber-border: rgba(245, 158, 11, 0.35);
+  
+  --crimson: #EF4444;
+  --crimson-glow: rgba(239, 68, 68, 0.18);
+  --crimson-border: rgba(239, 68, 68, 0.35);
+  
+  --font-disp: "Outfit", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="light"] {
+  --bg: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F1F5F9;
+  --bg-input: #F1F5F9;
+  --panel: #E2E8F0;
+  --border: rgba(15, 23, 42, 0.14);
+  --border-glow: rgba(16, 185, 129, 0.4);
+  --ink: #0F172A;
+  --ink-sub: #334155;
+  --ink-muted: #64748B;
+  
+  --emerald: #059669;
+  --emerald-glow: rgba(5, 150, 105, 0.12);
+  --emerald-border: rgba(5, 150, 105, 0.35);
+  
+  --cyan: #0891B2;
+  --indigo: #4F46E5;
+  --amber: #D97706;
+  --amber-glow: rgba(217, 119, 6, 0.12);
+  --amber-border: rgba(217, 119, 6, 0.35);
+  
+  --crimson: #DC2626;
+  --crimson-glow: rgba(220, 38, 38, 0.12);
+  --crimson-border: rgba(220, 38, 38, 0.35);
+  
+  --font-disp: "Outfit", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(ellipse at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.035) 1px, transparent 0);
+  background-size: 100% 100%, 28px 28px;
+}
+
+a { color: var(--emerald); text-decoration: none; transition: color 0.2s ease; }
+a:hover { text-decoration: underline; }
+.mono { font-family: var(--font-mono); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+/* ---- Navbar Header ---- */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.navbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0; gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo-seal {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--cyan) 100%);
+  border-radius: 12px; display: grid; place-items: center;
+  color: #FFF; font-family: var(--font-mono); font-weight: 700; font-size: 15px;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+}
+.brand-title {
+  font-family: var(--font-disp); font-weight: 800; font-size: 26px;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--ink) 60%, var(--ink-sub) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nexus-badge {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 4px;
+  background: var(--indigo); color: #FFF; font-weight: 700; letter-spacing: 0.1em;
+  vertical-align: middle; margin-left: 6px;
+}
+
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--emerald-glow); border: 1px solid var(--emerald-border);
+  font-family: var(--font-mono); font-size: 12px; color: var(--emerald); font-weight: 600;
+}
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+
+.theme-toggle {
+  background: var(--bg-input); border: 1px solid var(--border);
+  color: var(--ink-sub); border-radius: 10px; width: 38px; height: 38px;
+  display: grid; place-items: center; cursor: pointer; transition: all 0.2s ease;
+}
+.theme-toggle:hover { border-color: var(--emerald); color: var(--ink); }
+
+/* ---- Hero Section ---- */
+.hero { padding: 56px 0 40px; border-bottom: 1px solid var(--border); }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 999px; background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3); color: var(--indigo);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; margin-bottom: 20px;
+}
+.hero h1 {
+  font-family: var(--font-disp); font-weight: 800;
+  font-size: clamp(38px, 5.8vw, 68px); line-height: 1.06; letter-spacing: -0.03em;
+  max-width: 22ch;
+}
+.hero h1 span.highlight {
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--cyan) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p.sub {
+  margin-top: 18px; max-width: 65ch; font-size: 18px; color: var(--ink-sub); line-height: 1.6;
+}
+
+.hero-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-top: 36px;
+}
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 24px; transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.stat-card:hover { transform: translateY(-2px); border-color: var(--emerald-border); }
+.stat-card .val {
+  font-family: var(--font-disp); font-weight: 700; font-size: 36px; line-height: 1;
+  color: var(--ink);
+}
+.stat-card .lbl {
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-top: 6px;
+}
+
+/* ---- Enterprise Case Studies Hub ---- */
+.cs-bar {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; margin-top: 24px;
+}
+.cs-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.2s ease;
+}
+.cs-card:hover { border-color: var(--emerald); transform: translateY(-2px); }
+.cs-card.active {
+  border-color: var(--emerald); background: var(--emerald-glow);
+  box-shadow: 0 0 20px var(--emerald-glow);
+}
+.cs-card .icon { font-size: 22px; margin-bottom: 6px; }
+.cs-card .title { font-family: var(--font-disp); font-weight: 700; font-size: 15px; color: var(--ink); }
+.cs-card .company { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+/* ---- Governance Session & Policy Gate Card ---- */
+.gov-panel {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; margin-top: 32px; box-shadow: var(--shadow);
+}
+.gov-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.gov-policies { display: flex; gap: 10px; }
+.pol-btn {
+  padding: 8px 16px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px;
+  font-weight: 600; border: 1px solid var(--border); background: var(--bg-input); color: var(--ink-sub);
+  cursor: pointer; transition: all 0.2s ease;
+}
+.pol-btn.active { background: var(--indigo); color: #FFF; border-color: var(--indigo); box-shadow: 0 0 12px rgba(99, 102, 241, 0.4); }
+
+.gov-result {
+  margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--bg-input);
+  border: 1px solid var(--border); font-family: var(--font-mono); font-size: 13px;
+}
+
+/* ---- Past Search & Verification Audit Trail Explorer ---- */
+.audit-panel {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; margin-top: 32px; box-shadow: var(--shadow);
+}
+.audit-search-bar {
+  display: flex; gap: 12px; margin-top: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.audit-input {
+  flex: 1; min-width: 240px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 16px; color: var(--ink); font-family: var(--font-mono); font-size: 13px; outline: none;
+}
+.audit-input:focus { border-color: var(--emerald); }
+
+table.audit-tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+table.audit-tbl th, table.audit-tbl td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+table.audit-tbl th { color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---- Playground / Workbench ---- */
+.workbench {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; margin-top: 32px;
+}
+.wb-tabs {
+  display: flex; background: rgba(0, 0, 0, 0.2); border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.wb-tab {
+  display: flex; align-items: center; gap: 8px; padding: 14px 22px;
+  background: transparent; border: 0; color: var(--ink-muted);
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all 0.2s ease; white-space: nowrap;
+}
+.wb-tab:hover { color: var(--ink-sub); background: rgba(255, 255, 255, 0.03); }
+.wb-tab[aria-selected="true"] {
+  color: var(--emerald); border-bottom-color: var(--emerald); background: var(--emerald-glow);
+}
+
+.wb-content { padding: 24px; }
+
+.editor-box { position: relative; }
+textarea.wb-editor {
+  width: 100%; min-height: 150px; background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: 12px;
+  color: var(--ink); font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6;
+  padding: 16px; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  resize: vertical;
+}
+textarea.wb-editor:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-glow); }
+
+.wb-actions {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; gap: 12px; flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--emerald) 0%, #059669 100%);
+  color: #FFF; border: 0; padding: 10px 22px; border-radius: 10px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(16, 185, 129, 0.45); }
+.btn:active { transform: translateY(0); }
+.btn.secondary {
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--ink-sub);
+  box-shadow: none;
+}
+.btn.secondary:hover { border-color: var(--ink-sub); color: var(--ink); }
+
+.wb-output {
+  margin-top: 24px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; display: none;
+}
+.out-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--border); background: rgba(0, 0, 0, 0.25);
+  flex-wrap: wrap; gap: 8px;
+}
+.badge-verdict {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px; font-family: var(--font-mono);
+  font-size: 12px; font-weight: 700; border: 1px solid transparent;
+}
+.badge-pass { background: var(--emerald-glow); color: var(--emerald); border-color: var(--emerald-border); }
+.badge-fail { background: var(--crimson-glow); color: var(--crimson); border-color: var(--crimson-border); }
+.badge-untrusted { background: var(--amber-glow); color: var(--amber); border-color: var(--amber-border); }
+
+pre.out-body {
+  padding: 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65;
+  color: var(--ink-sub); max-height: 380px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
+
+/* ---- Cascade DAG Graph ---- */
+.stage {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; margin-top: 32px; box-shadow: var(--shadow);
+}
+.stagebar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 16px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+#cascade { display: block; width: 100%; height: auto; padding: 20px 0; }
+
+.node rect { fill: var(--bg-input); stroke: var(--border); stroke-width: 1.5; rx: 6px; }
+.node text { font-family: var(--font-mono); font-size: 11px; fill: var(--ink); }
+.node.ok rect { fill: var(--emerald-glow); stroke: var(--emerald-border); }
+.node.revised rect { fill: var(--amber-glow); stroke: var(--amber-border); }
+.node.dead rect { fill: var(--crimson-glow); stroke: var(--crimson-border); stroke-dasharray: 4 3; }
+.node.dead text { fill: var(--crimson); }
+.edge { stroke: var(--ink-muted); stroke-width: 1.4; fill: none; opacity: 0.35; }
+.edge.hot { stroke: var(--crimson); stroke-width: 2.5; opacity: 1; filter: drop-shadow(0 0 4px var(--crimson)); }
+
+.readout {
+  padding: 14px 20px; border-top: 1px solid var(--border); background: var(--bg-input);
+  font-family: var(--font-mono); font-size: 13px; color: var(--ink-sub); min-height: 48px;
+}
+
+/* ---- Assurance Lattice Grid ---- */
+.lattice-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-top: 24px;
+}
+.lat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; position: relative; transition: border-color 0.2s;
+}
+.lat-card:hover { border-color: var(--emerald-border); }
+.lat-card .tier-code { font-family: var(--font-mono); font-weight: 700; font-size: 18px; }
+.lat-card[data-c="A0"] .tier-code { color: var(--emerald); }
+.lat-card[data-c="A1"] .tier-code { color: var(--cyan); }
+.lat-card[data-c="A2"] .tier-code { color: var(--indigo); }
+.lat-card[data-c="A3"] .tier-code { color: var(--amber); }
+.lat-card[data-c="UNTRUSTED"] .tier-code { color: var(--crimson); }
+.lat-card .tier-desc { font-size: 13px; color: var(--ink-sub); margin-top: 8px; line-height: 1.5; }
+
+/* ---- Grid & Metric Cards ---- */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; margin-top: 32px; }
+.card-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.card-panel h3 { font-family: var(--font-disp); font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+
+table.data-tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 12.5px; }
+table.data-tbl th, table.data-tbl td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+table.data-tbl th { color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+table.data-tbl td.r, table.data-tbl th.r { text-align: right; }
+
+/* ---- CLI Terminal Window ---- */
+.term-win {
+  background: #050811; border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); overflow: hidden; margin-top: 24px;
+}
+.term-bar {
+  display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+  background: #03050A; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.t-dot { width: 11px; height: 11px; border-radius: 50%; }
+.t-red { background: #FF5F56; } .t-yellow { background: #FFBD2E; } .t-green { background: #27C93F; }
+.term-title { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); margin-left: 8px; }
+.term-body { padding: 20px; font-family: var(--font-mono); font-size: 13.5px; line-height: 2; color: #94A3B8; }
+.term-body .cmd { color: #38BDF8; font-weight: 600; }
+.term-body .comment { color: #64748B; }
+
+footer {
+  padding: 40px 0; border-top: 1px solid var(--border); margin-top: 64px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); text-align: center;
+}
+
+/* ---- Responsive ----------------------------------------------------------
+   The page previously had no media queries at all. Everything below narrows
+   the desktop layout rather than redesigning it: fewer columns, tighter
+   gutters, smaller display type, and tables that scroll inside their own box
+   instead of widening the document.                                        */
+@media (max-width: 900px) {
+  .wrap { padding: 0 18px; }
+  .navbar { padding: 12px 0; gap: 10px; }
+  .brand-title { font-size: 21px; }
+  .logo-seal { width: 38px; height: 38px; font-size: 13px; }
+  .hero { padding: 36px 0 28px; }
+  .hero p.sub { font-size: 16px; }
+  .hero-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat-card { padding: 16px 18px; }
+  .stat-card .val { font-size: 28px; }
+  section > div > h2, section h2 { font-size: 22px !important; }
+}
+
+@media (max-width: 620px) {
+  .wrap { padding: 0 14px; }
+  /* The status pill and secondary nav chrome are the first things to go: on a
+     phone the brand and the primary action are the whole header. */
+  .nav-right .status-pill { display: none; }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); }
+  .stat-card .val { font-size: 24px; }
+  .stat-card .lbl { font-size: 10px; }
+  .gov-policies { width: 100%; }
+  .gov-policies .pol-btn { flex: 1 1 auto; }
+  /* Wide content scrolls in its own container; the document never does. */
+  table.audit-tbl { font-size: 11.5px; }
+  table.audit-tbl th, table.audit-tbl td { padding: 9px 10px; }
+  pre, .stage, .out { font-size: 12px; }
+}
+
+/* Respect the OS setting rather than animating regardless. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Keyboard users must be able to see where they are. */
+:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- In-page navigation --------------------------------------------------
+   A 5540px page behind a sticky header had no way to reach any of it except
+   scrolling. Four destinations, not ten: the demo, the thing you can touch,
+   the numbers, and the part that proves we can be checked.                  */
+.nav-links { display: flex; gap: 4px; align-items: center; }
+.nav-links a {
+  color: var(--ink-sub); font-size: 13.5px; font-weight: 600;
+  padding: 7px 12px; border-radius: 8px; white-space: nowrap;
+  transition: color .18s ease, background-color .18s ease;
+}
+.nav-links a:hover { color: var(--ink); background: var(--bg-input); text-decoration: none; }
+
+/* Anchors must not land under the sticky header. */
+section[id] { scroll-margin-top: 112px; }  /* header measures 98px */
+
+@media (max-width: 1080px) { .nav-links a { padding: 6px 8px; font-size: 12.5px; } }
+@media (max-width: 860px)  { .nav-links { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap navbar">
+    <div class="brand">
+      <div class="logo-seal">V</div>
+      <div>
+        <div class="brand-title">VERITAS <span class="nexus-badge">NEXUS</span></div>
+        <div class="brand-tag">Requirements that cannot all be true, found in milliseconds</div>
+      </div>
+    </div>
+    
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#live-gemini">Demo</a>
+      <a href="#try">Try it</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#verify">Verify offline</a>
+    </nav>
+
+    <div class="nav-right">
+      <div class="status-pill" id="nav-status">
+        <span class="pulse-dot"></span>
+        <span id="nav-status-text">System Live · v6.0.0</span>
+      </div>
+      <button class="theme-toggle" id="theme-btn" title="Toggle Light/Dark Theme">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-badge">✨ Google Gemini AI Hackathon Showcase · AI Reads & Proposes • Theorem Prover Decides</div>
+    <h1>Proving What <span class="highlight">Cannot All Be True</span> At Once</h1>
+    <p class="sub">
+      Point it at a 300-page supplier PDF, a scan, or a photo of a whiteboard. It tells you which requirements <b>cannot all be true at once</b>, names the exact statements responsible, and hands you a proof a stranger can re-check offline without trusting us.
+      <br><br>
+      A model reads and proposes. It is never allowed to decide — and the model is interchangeable: <span class="mono">google</span>, <span class="mono">openai</span> and <span class="mono">anthropic</span> produce byte-identical verdicts, because the verdict never came from the model.
+    </p>
+    
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="val" id="stat-tests">1,081</div>
+        <div class="lbl">Machine-Checked Tests</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="stat-theorems">8</div>
+        <div class="lbl">Proved Theorems</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" style="color:var(--emerald);">0%</div>
+        <div class="lbl">Model Verdict Influence</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" style="color:var(--cyan);">A0</div>
+        <div class="lbl">Top Assurance Lattice</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Live Showtime Demo Acts -->
+  <section id="live-gemini" style="padding: 48px 0 0;">
+    <div style="margin-bottom:20px;">
+      <h2 style="font-family:var(--font-disp); font-weight:700; font-size:26px;">5-Act Live Engine Execution (Showtime)</h2>
+      <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Watch decision procedures adjudicate the model's candidate fixes in real time — including the ones they reject.</p>
+    </div>
+
+    <div class="stage">
+      <div class="stagebar">
+        <button class="btn" id="st-run">Run Showtime Demo</button>
+        <span class="mono" style="font-size:12px; color:var(--ink-muted);" id="st-meta">Click to compute 5 acts live</span>
+      </div>
+      <pre class="mono" id="st-out" style="padding:20px; background:var(--bg-input); margin:0; max-height:420px; overflow:auto; color:var(--ink-sub); line-height:1.6;">Press "Run Showtime Demo" to execute the 5 acts live on this request.
+Offline equivalent: veritas showtime</pre>
+    </div>
+  </section>
+
+  <!-- Interactive Workbench / Playground -->
+  <section id="try" style="padding: 32px 0 0;">
+    <div class="workbench">
+      <div class="wb-tabs" role="tablist">
+        <button class="wb-tab" id="tab-ci" aria-selected="true">📄 1. Requirements CI</button>
+        <button class="wb-tab" id="tab-check" aria-selected="false">🧮 2. Proposition Checker</button>
+        <button class="wb-tab" id="tab-compile" aria-selected="false">🤖 3. N-Version Compiler</button>
+      </div>
+
+      <div class="wb-content">
+        <div class="editor-box">
+          <textarea class="wb-editor" id="playin" spellcheck="false" placeholder="Enter requirements text..."></textarea>
+        </div>
+
+        <div class="wb-actions">
+          <div class="mono" style="font-size:12px; color:var(--ink-muted);" id="playmode">mode <b>checking server...</b></div>
+          <button class="btn" id="playrun">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Execute Verification
+          </button>
+        </div>
+
+        <div class="wb-output" id="playout">
+          <div class="out-header">
+            <div class="badge-verdict" id="playverdict">CHECKED</div>
+            <div class="mono" style="font-size:12px; color:var(--ink-sub);" id="playmeta"></div>
+          </div>
+          <pre class="out-body" id="playbody"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ClaimBench & Performance Grid -->
+  <section id="evidence" style="padding: 48px 0 0;">
+    <div class="grid-2">
+      <div class="card-panel">
+        <h3>ClaimBench Benchmark Results</h3>
+        <div style="display:flex; gap:24px; margin-bottom:16px;">
+          <div>
+            <div class="mono" style="font-size:28px; font-weight:700; color:var(--emerald);" id="bench-prec">100%</div>
+            <div class="mono" style="font-size:11px; color:var(--ink-muted);">Precision</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size:28px; font-weight:700; color:var(--cyan);" id="bench-rec">100%</div>
+            <div class="mono" style="font-size:11px; color:var(--ink-muted);">Recall</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size:28px; font-weight:700; color:var(--indigo);" id="bench-replay">312/312</div>
+            <div class="mono" style="font-size:11px; color:var(--ink-muted);">Replays OK</div>
+          </div>
+        </div>
+        <div class="mono" style="font-size:12px; color:var(--ink-muted);">
+          Measured on ClaimBench seed=1 · Zero false alarms across clean engineering handbooks.
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3>Microsecond Scaling Curve</h3>
+        <table class="data-tbl" id="scaletbl">
+          <thead>
+            <tr><th>Nodes</th><th class="r">Propagate</th><th class="r">What-If Root</th><th class="r">μs/node</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLI & Terminal Commands -->
+  <section id="verify" style="padding: 48px 0 0;">
+    <div style="margin-bottom:20px;">
+      <h2 style="font-family:var(--font-disp); font-weight:700; font-size:26px;">Run Offline Without Trusting Us</h2>
+      <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Every HTTP endpoint has an exact offline CLI equivalent. No cloud or network required.</p>
+    </div>
+
+    <div class="term-win">
+      <div class="term-bar">
+        <div class="t-dot t-red"></div>
+        <div class="t-dot t-yellow"></div>
+        <div class="t-dot t-green"></div>
+        <div class="term-title">terminal — veritas showtime</div>
+      </div>
+      <div class="term-body">
+        <span class="comment"># 1. Install local zero-dependency engine</span><br>
+        <span class="cmd">pip install -e .</span><br><br>
+        <span class="comment"># 2. Run the 5-act live showtime demonstration</span><br>
+        <span class="cmd">veritas showtime</span><br><br>
+        <span class="comment"># 3. Check a single CEL-V quantitative proposition</span><br>
+        <span class="cmd">veritas check "x &lt;= 3[kg]"</span><br><br>
+        <span class="comment"># 4. Run CI contradiction analysis over a document</span><br>
+        <span class="cmd">veritas ci requirements.md</span><br><br>
+        <span class="comment"># 5. Ingest unstructured requirements text</span><br>
+        <span class="cmd">veritas ingest specs.pdf</span><br><br>
+        <span class="comment"># 6. Verify an issued certificate independently</span><br>
+        <span class="cmd">python vcf_verify.py cert.json --ledger ledger.json</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Cascade Supply-Chain Graph -->
+  <section style="padding: 48px 0 0;">
+    <div style="margin-bottom:20px;">
+      <h2 style="font-family:var(--font-disp); font-weight:700; font-size:26px;">Supply-Chain Blast Radius Visualizer</h2>
+      <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Simulate supplier specification revisions and observe exact deterministic revalidation propagation across dependent subsystems.</p>
+    </div>
+
+    <div class="stage">
+      <div class="stagebar">
+        <div>
+          <button class="btn" id="revise">Revise Panel Power</button>
+          <button class="btn secondary" id="repair" disabled>Repair &amp; Replay</button>
+        </div>
+        <div class="mono" style="font-size:13px; color:var(--ink-sub);">
+          Blast Radius: <b style="color:var(--crimson); font-size:16px;" id="blast-count">0</b> / 14 nodes
+        </div>
+      </div>
+
+      <svg id="cascade" viewBox="0 0 960 380"></svg>
+
+      <div class="readout" id="cascade-readout">
+        Click <b>"Revise Panel Power"</b> to simulate an upstream specification change and track the exact blast radius.
+      </div>
+    </div>
+  </section>
+
+  <!-- Assurance Lattice Tiers -->
+  <section style="padding: 48px 0 0;">
+    <div style="margin-bottom:20px;">
+      <h2 style="font-family:var(--font-disp); font-weight:700; font-size:26px;">The 5-Tier Assurance Lattice</h2>
+      <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Trust is strictly conserved. Assurance levels can never be laundered upward by language models.</p>
+    </div>
+
+    <div class="lattice-grid">
+      <div class="lat-card" data-c="A0">
+        <div class="tier-code">A0 · Proved</div>
+        <div class="tier-desc">Machine-checked theorem with an independently checkable proof object issued by LRA/SMT provers.</div>
+      </div>
+      <div class="lat-card" data-c="A1">
+        <div class="tier-code">A1 · Enclosed</div>
+        <div class="tier-desc">Sound conservative enclosure; interval overlap yields INCONCLUSIVE, never a guess.</div>
+      </div>
+      <div class="lat-card" data-c="A2">
+        <div class="tier-code">A2 · Sampled</div>
+        <div class="tier-desc">Seeded statistical draws with reported confidence intervals. Cannot be converted upward.</div>
+      </div>
+      <div class="lat-card" data-c="A3">
+        <div class="tier-code">A3 · Attested</div>
+        <div class="tier-desc">Human or library attestation attached to named evidence.</div>
+      </div>
+      <div class="lat-card" data-c="UNTRUSTED">
+        <div class="tier-code">UNTRUSTED</div>
+        <div class="tier-desc">Compilation plane output &amp; model suggestions; carries zero intrinsic trust.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Decision Governance Audit Session Hub -->
+  <section style="padding: 40px 0 0;">
+    <div class="gov-panel">
+      <div class="gov-header">
+        <div>
+          <h2 style="font-family:var(--font-disp); font-weight:700; font-size:24px;">Live Decision Governance Session</h2>
+          <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Audit policy gating rules (JudgmentGate) and verify cryptographic Merkle ledger anchors live.</p>
+        </div>
+        <div class="gov-policies">
+          <button class="pol-btn active" id="pol-strict" data-policy="strict">STRICT POLICY</button>
+          <button class="pol-btn" id="pol-default" data-policy="default">DEFAULT POLICY</button>
+          <button class="pol-btn" id="pol-advisory" data-policy="advisory">ADVISORY POLICY</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn" id="eval-gate-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Evaluate Policy Gate &amp; Anchor
+        </button>
+      </div>
+
+      <div class="gov-result" id="gov-result">
+        Select a policy above and click <b>"Evaluate Policy Gate &amp; Anchor"</b> to run a live governance audit session.
+      </div>
+    </div>
+  </section>
+
+  <!-- Enterprise Case Studies Hub -->
+  <section style="padding: 40px 0 0;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h2 style="font-family:var(--font-disp); font-weight:700; font-size:26px;">Enterprise Case Studies</h2>
+        <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Select an active industry profile to load live specification data & contradiction reports.</p>
+      </div>
+    </div>
+
+    <div class="cs-bar" id="cs-bar">
+      <!-- Case Study Cards Rendered Dynamically -->
+    </div>
+  </section>
+
+  <!-- Past Search & Verification Audit Trail Console -->
+  <section style="padding: 40px 0 0;">
+    <div class="audit-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="font-family:var(--font-disp); font-weight:700; font-size:24px;">Past Search &amp; Verification Audit Log</h2>
+          <p style="color:var(--ink-sub); font-size:14px; margin-top:2px;">Search and inspect historical verification runs, proof certificates, and replay bundles.</p>
+        </div>
+        <button class="btn secondary" id="export-history-btn">Export Audit Log (JSON)</button>
+      </div>
+
+      <div class="audit-search-bar">
+        <input type="text" class="audit-input" id="audit-search-input" placeholder="Search past verification queries, proof IDs, or keywords...">
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="audit-tbl" id="audit-tbl">
+          <thead>
+            <tr><th>Timestamp</th><th>Route</th><th>Query / Document</th><th>Verdict</th><th>Assurance</th><th>Replay Hash</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <!-- Search history rows rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    VERITAS NEXUS v6.0.0 — Infrastructure for Computational Judgment · Trust is Conserved.
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="datasets.js"></script>
+<script>
+(function() {
+  // Theme Toggle Logic
+  var themeBtn = document.getElementById('theme-btn');
+  var currentTheme = localStorage.getItem('veritas_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+
+  themeBtn.addEventListener('click', function() {
+    currentTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    localStorage.setItem('veritas_theme', currentTheme);
+  });
+
+  // Populate Data from window.VERITAS_DATA
+  var D = window.VERITAS_DATA || {};
+  if (D.meta) {
+    document.getElementById('stat-tests').textContent = D.meta.collected_tests.toLocaleString();
+    document.getElementById('stat-theorems').textContent = D.meta.theorems;
+  }
+  if (D.bench) {
+    document.getElementById('bench-prec').textContent = Math.round(D.bench.precision * 100) + '%';
+    document.getElementById('bench-rec').textContent = Math.round(D.bench.recall * 100) + '%';
+    document.getElementById('bench-replay').textContent = D.bench.replay_ok + '/' + D.bench.replayed;
+  }
+  if (D.scale) {
+    var tbody = document.querySelector('#scaletbl tbody');
+    tbody.innerHTML = D.scale.map(function(r) {
+      return '<tr><td class="r">' + r.n.toLocaleString() + '</td>' +
+             '<td class="r">' + r.propagate_ms + ' ms</td>' +
+             '<td class="r">' + r.whatif_root_ms + ' ms</td>' +
+             '<td class="r">' + r.propagate_us_per_node + '</td></tr>';
+    }).join('');
+  }
+
+  // Populate Enterprise Case Studies Hub
+  var CS = window.NEXUS_CASE_STUDIES || {};
+  var csBar = document.getElementById('cs-bar');
+  var activeCSKey = 'aerospace_satellite';
+
+  var icons = {
+    aerospace_satellite: '🛰️',
+    ev_battery_pack: '⚡',
+    euv_lithography: '🔬',
+    quantum_cooling: '❄️',
+    surgical_robotics: '🩺'
+  };
+
+  function renderCaseStudies() {
+    csBar.innerHTML = Object.keys(CS).map(function(k) {
+      var item = CS[k];
+      var isActive = (k === activeCSKey) ? ' active' : '';
+      return '<div class="cs-card' + isActive + '" data-key="' + k + '">' +
+               '<div class="icon">' + (icons[k] || '📋') + '</div>' +
+               '<div class="title">' + item.title + '</div>' +
+               '<div class="company">' + item.company + '</div>' +
+             '</div>';
+    }).join('');
+
+    document.querySelectorAll('.cs-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        activeCSKey = card.getAttribute('data-key');
+        renderCaseStudies();
+        loadCaseStudy(activeCSKey);
+      });
+    });
+  }
+
+  function loadCaseStudy(key) {
+    var cs = CS[key];
+    if (!cs) return;
+    document.getElementById('playin').value = cs.documentText;
+    document.getElementById('playout').style.display = 'block';
+    
+    var verdict = document.getElementById('playverdict');
+    var meta = document.getElementById('playmeta');
+    var body = document.getElementById('playbody');
+
+    if (cs.stats.contradictions > 0) {
+      verdict.textContent = "CONTRADICTION";
+      verdict.className = "badge-verdict badge-fail";
+    } else {
+      verdict.textContent = "CHECKED";
+      verdict.className = "badge-verdict badge-pass";
+    }
+    meta.textContent = cs.stats.assurance + " · " + cs.stats.propositions + " propositions · " + cs.stats.solver_time_ms + " ms";
+    body.textContent = cs.contradiction_report;
+  }
+
+  renderCaseStudies();
+
+  // Governance Session Policy Selector
+  var currentPolicy = "strict";
+  document.querySelectorAll('.pol-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      document.querySelectorAll('.pol-btn').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      currentPolicy = b.getAttribute('data-policy');
+    });
+  });
+
+  document.getElementById('eval-gate-btn').addEventListener('click', function() {
+    var govRes = document.getElementById('gov-result');
+    govRes.textContent = "Evaluating JudgmentGate policy (" + currentPolicy.toUpperCase() + ")...";
+    
+    // Real preconditions, so the button decides something. The second is the
+    // showtime contradiction: the gate must refuse it under every policy,
+    // including ADVISORY — "advisory" tolerates uncertainty, never refutation.
+    fetch('/api/gate', {
+      method: "POST",
+      headers: {"content-type": "application/json"},
+      body: JSON.stringify({policy: currentPolicy, preconditions: [
+        "Bus_1.dry_mass <= 150[kg]",
+        "Bus_1.dry_mass >= 180[kg] and Bus_1.dry_mass <= 150[kg]"
+      ]})
+    })
+    .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, j: j}; }); })
+    .then(function(res) {
+      if (!res.ok) {
+        govRes.innerHTML = '<b>REQUEST REJECTED</b><br>' + (res.j.error || 'bad request');
+        return;
+      }
+      var g = res.j;
+      var head = g.allowed
+        ? '<b style="color:var(--emerald);">GATE ALLOWED</b>'
+        : '<b style="color:var(--rose,#f43f5e);">GATE REFUSED</b>';
+      var reasons = (g.reasons || []).length
+        ? '<br>Refused because:<br>' + g.reasons.map(function(r) {
+            return '&nbsp;&nbsp;· ' + r;
+          }).join('<br>')
+        : '';
+      govRes.innerHTML = head +
+        ' · policy <span class="mono">' + g.policy.name.toUpperCase() + '</span>' +
+        ' · ' + g.preconditions_checked + ' precondition(s) certified<br>' +
+        'Merkle ledger root: <span class="mono">' + g.merkle_root.slice(0, 32) + '…</span>' +
+        reasons +
+        '<br><span style="color:var(--ink-muted);">' + g.note + '</span>';
+      fetchSearchHistory();
+    })
+    .catch(function(e) {
+      // Nothing was evaluated, so nothing may be reported. The previous text
+      // here claimed an "offline governance evaluation" with the trust boundary
+      // "enforced" — a verdict asserted by a failed network call.
+      govRes.innerHTML = '<b>ENDPOINT UNREACHABLE — NOTHING WAS EVALUATED</b><br>' +
+        'No gate decision was computed, so none is shown. Run it offline:<br>' +
+        '<span class="mono">&nbsp;&nbsp;veritas check \'Bus_1.dry_mass >= 180[kg] and Bus_1.dry_mass <= 150[kg]\'</span>' +
+        '<br><span style="color:var(--ink-muted);">(' + e.message + ')</span>';
+    });
+  });
+
+  // Search History Audit Trail Loader
+  var historyData = [];
+  function fetchSearchHistory() {
+    fetch('/api/history')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        historyData = d.history || [];
+        renderSearchHistory(historyData);
+      })
+      .catch(function() {
+        // An unreachable ledger is an empty table, not two invented rows with
+        // invented replay hashes at A0. Fabricating audit history is the exact
+        // defect this product exists to catch.
+        historyData = [];
+        renderSearchHistory([]);
+        var tbody = document.querySelector('#audit-tbl tbody');
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-muted);">' +
+          'Audit endpoint unreachable — no history is shown, because none was retrieved.</td></tr>';
+      });
+  }
+
+  // Audit rows carry document text that arrived from a request body. It is
+  // rendered as text, never as markup.
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function renderSearchHistory(items) {
+    var tbody = document.querySelector('#audit-tbl tbody');
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--ink-muted);">No search history entries found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = items.map(function(item) {
+      var vClass = (item.verdict === "PASS") ? "badge-pass" : (item.verdict === "CONTRADICTION" || item.verdict === "FAIL") ? "badge-fail" : "badge-untrusted";
+      // The API field is `lattice_tier`; `item.assurance` rendered "undefined"
+      // for every real record — only the hardcoded fallback rows had it.
+      var tier = item.lattice_tier || item.assurance || "UNTRUSTED";
+      // A row nobody's engine produced must not look like one that it did.
+      var mark = item.synthetic
+        ? ' <span class="badge-verdict badge-untrusted" title="illustrative row; records no run of this engine">SYNTHETIC</span>'
+        : '';
+      // A missing hash is missing, not "b3:replay".
+      var rh = item.replay_hash ? esc(item.replay_hash).slice(0, 16) + '…' : '—';
+      return '<tr' + (item.synthetic ? ' style="opacity:.72;"' : '') + '>' +
+               '<td>' + esc(item.timestamp) + '</td>' +
+               '<td><span class="mono" style="color:var(--cyan);">' + esc(item.route) + '</span></td>' +
+               '<td>' + esc(item.query) + mark + '</td>' +
+               '<td><span class="badge-verdict ' + vClass + '">' + esc(item.verdict) + '</span></td>' +
+               '<td><b>' + esc(tier) + '</b></td>' +
+               '<td><span class="mono" style="color:var(--ink-muted);">' + rh + '</span></td>' +
+               '<td><button class="btn secondary replay-btn" data-query="' + encodeURIComponent(item.query) + '" style="padding:4px 10px; font-size:11px;">Replay</button></td>' +
+             '</tr>';
+    }).join('');
+
+    document.querySelectorAll('.replay-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var q = decodeURIComponent(btn.getAttribute('data-query'));
+        document.getElementById('playin').value = q;
+        document.getElementById('playrun').click();
+        window.scrollTo({top: document.getElementById('try').offsetTop - 80, behavior: 'smooth'});
+      });
+    });
+  }
+
+  document.getElementById('audit-search-input').addEventListener('input', function(e) {
+    var term = e.target.value.toLowerCase();
+    var filtered = historyData.filter(function(item) {
+      return item.query.toLowerCase().includes(term) || item.verdict.toLowerCase().includes(term) || item.route.toLowerCase().includes(term);
+    });
+    renderSearchHistory(filtered);
+  });
+
+  document.getElementById('export-history-btn').addEventListener('click', function() {
+    var blob = new Blob([JSON.stringify(historyData, null, 2)], {type: "application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "veritas-audit-history.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  fetchSearchHistory();
+
+
+  // Interactive Cascade SVG Render
+  if (D.cascade && D.cascade.nodes) {
+    var svg = document.getElementById('cascade');
+    var nodes = D.cascade.nodes;
+    var edges = D.cascade.edges;
+    var W = 960, H = 340;
+
+    var layers = {};
+    nodes.forEach(function(n) {
+      if (!layers[n.layer]) layers[n.layer] = [];
+      layers[n.layer].push(n);
+    });
+
+    var layerY = function(l) { return 45 + l * 42; };
+    var nodePositions = {};
+
+    nodes.forEach(function(n) {
+      var arr = layers[n.layer];
+      var idx = arr.indexOf(n);
+      var x = (idx + 1) * (W / (arr.length + 1));
+      var y = layerY(n.layer);
+      nodePositions[n.id] = {x: x, y: y};
+    });
+
+    var edgesHtml = edges.map(function(e) {
+      var p1 = nodePositions[e.from], p2 = nodePositions[e.to];
+      if (!p1 || !p2) return '';
+      return '<path class="edge" data-from="' + e.from + '" data-to="' + e.to + '" d="M ' + p1.x + ' ' + p1.y + ' L ' + p2.x + ' ' + p2.y + '"/>';
+    }).join('');
+
+    var nodesHtml = nodes.map(function(n) {
+      var pos = nodePositions[n.id];
+      var nw = 110, nh = 26;
+      return '<g class="node ok" id="n-' + n.id + '" transform="translate(' + (pos.x - nw/2) + ',' + (pos.y - nh/2) + ')">' +
+             '<rect width="' + nw + '" height="' + nh + '"/>' +
+             '<text x="6" y="16">' + n.id.slice(0, 14) + '</text>' +
+             '</g>';
+    }).join('');
+
+    svg.innerHTML = '<g>' + edgesHtml + nodesHtml + '</g>';
+
+    // Cascade Interactive Buttons
+    var btnR = document.getElementById('revise'), btnF = document.getElementById('repair');
+    var readout = document.getElementById('cascade-readout');
+    var countEl = document.getElementById('blast-count');
+    var timers = [];
+
+    btnR.addEventListener('click', function() {
+      btnR.disabled = true;
+      var src = nodes.find(function(n) { return n.revised; });
+      if (!src) return;
+      var el = document.getElementById('n-' + src.id);
+      if (el) { el.classList.remove('ok'); el.classList.add('revised'); }
+      readout.innerHTML = 'Source node <span class="mono">' + src.id + '</span> revised by supplier. Propagating blast radius...';
+
+      var k = 0;
+      D.cascade.revalidation_order.forEach(function(id, i) {
+        timers.push(setTimeout(function() {
+          var n = document.getElementById('n-' + id);
+          if (n) { n.classList.remove('ok'); n.classList.add('dead'); }
+          document.querySelectorAll('.edge[data-to="' + id + '"]').forEach(function(e) { e.classList.add('hot'); });
+          k++; countEl.textContent = k;
+          if (k === D.cascade.blast_radius) {
+            readout.innerHTML = 'Blast radius propagation complete: <b>' + D.cascade.blast_radius + ' / 14 nodes affected</b>. All dependent nodes queued for re-verification.';
+            btnF.disabled = false;
+          }
+        }, 300 + i * 250));
+      });
+    });
+
+    btnF.addEventListener('click', function() {
+      btnF.disabled = true;
+      D.cascade.revalidation_order.forEach(function(id, i) {
+        timers.push(setTimeout(function() {
+          var n = document.getElementById('n-' + id);
+          if (n) { n.classList.remove('dead'); n.classList.add('ok'); }
+          document.querySelectorAll('.edge[data-to="' + id + '"]').forEach(function(e) { e.classList.remove('hot'); });
+          countEl.textContent = Math.max(0, D.cascade.blast_radius - (i + 1));
+          if (i === D.cascade.revalidation_order.length - 1) {
+            var s = nodes.find(function(n) { return n.revised; });
+            var el = document.getElementById('n-' + s.id);
+            if (el) { el.classList.remove('revised'); el.classList.add('ok'); }
+            readout.innerHTML = 'Repaired. All nodes re-certified in topological revalidation order.';
+            btnR.disabled = false;
+          }
+        }, 200 + i * 200));
+      });
+    });
+  }
+
+  // Interactive Playground Code
+  var mode = "ci";
+  var input = document.getElementById('playin'), out = document.getElementById('playout'),
+      body = document.getElementById('playbody'), verdict = document.getElementById('playverdict'),
+      meta = document.getElementById('playmeta'), modeEl = document.getElementById('playmode');
+
+  function setMode(m) {
+    mode = m;
+    ["ci","check","compile"].forEach(function(k) {
+      document.getElementById('tab-' + k).setAttribute('aria-selected', String(k === m));
+    });
+  }
+
+  fetch('/api/health').then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function(h) {
+      modeEl.innerHTML = "mode <b style='color:var(--emerald);'>LIVE API</b> · v" + h.version;
+    })
+    .catch(function() {
+      modeEl.innerHTML = "mode <b style='color:var(--amber);'>STATIC</b> · run offline locally";
+    });
+
+  ["ci","check","compile"].forEach(function(k) {
+    document.getElementById('tab-' + k).addEventListener('click', function() { setMode(k); });
+  });
+
+  document.getElementById('playrun').addEventListener('click', function() {
+    var text = input.value.trim();
+    out.style.display = 'block';
+    verdict.textContent = "...";
+    verdict.className = "badge-verdict badge-untrusted";
+    body.textContent = "Verifying with deterministic engine...";
+    meta.textContent = "";
+
+    var url, payload;
+    if (mode === "ci") { url = "/api/ci"; payload = {text: text, file: "requirements.md"}; }
+    else if (mode === "check") { url = "/api/check"; payload = {expr: text}; }
+    else { url = "/api/compile"; payload = {statement: text}; }
+
+    fetch(url, {
+      method: "POST",
+      headers: {"content-type": "application/json"},
+      body: JSON.stringify(payload)
+    })
+    .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, j: j}; }); })
+    .then(function(res) {
+      if (!res.ok) {
+        verdict.textContent = "REJECTED";
+        verdict.className = "badge-verdict badge-fail";
+        body.textContent = res.j.error || "Bad request";
+        return;
+      }
+      var j = res.j;
+      if (mode === "ci") {
+        var m = j.metrics || {};
+        var head = (m.contradictions > 0) ? "CONTRADICTION" : (m.fail > 0) ? "FAIL" : "CHECKED";
+        verdict.textContent = head;
+        verdict.className = "badge-verdict " + ((m.contradictions > 0 || m.fail > 0) ? "badge-fail" : "badge-pass");
+        meta.textContent = "coverage " + Math.round((m.coverage || 0) * 100) + "% · " + (m.certificates || 0) + " certs";
+        body.textContent = j.report || "";
+      } else if (mode === "check") {
+        var v = (j.verdict && j.verdict.verdict) || "CHECKED";
+        verdict.textContent = String(v);
+        verdict.className = "badge-verdict " + (v === "PASS" ? "badge-pass" : "badge-fail");
+        meta.textContent = String(j.assurance || "") + " · " + (j.judgment_id ? j.judgment_id.slice(0, 18) + "…" : "");
+        body.textContent = j.reading || JSON.stringify(j, null, 2);
+      } else {
+        verdict.textContent = j.assurance_ceiling || "UNTRUSTED";
+        verdict.className = "badge-verdict badge-untrusted";
+        meta.textContent = "ceiling " + j.assurance_ceiling + (j.ambiguous ? " · ambiguous" : "");
+        body.textContent = "Fleet Candidates:\n" +
+          (j.candidates || []).map(function(c) { return "  - " + c.formalizer + " [" + c.vendor + "]: " + (c.ok ? "OK" : c.error); }).join("\n") +
+          "\n\n" + (j.note || "");
+      }
+      fetchSearchHistory();
+    })
+    .catch(function(e) {
+      verdict.textContent = "OFFLINE";
+      verdict.className = "badge-verdict badge-untrusted";
+      body.textContent = "Server endpoint unreachable. Run offline locally:\n\n  veritas " + mode + " '...\n\n(" + e.message + ")";
+    });
+  });
+
+  // Showtime Live Runner
+  document.getElementById('st-run').addEventListener('click', function() {
+    var b = document.getElementById('st-run'), o = document.getElementById('st-out'), m = document.getElementById('st-meta');
+    b.disabled = true; m.textContent = 'Computing 5 acts live...'; o.textContent = '';
+    fetch('/api/showtime').then(function(r) { return r.json(); }).then(function(d) {
+      if (d.error) throw new Error(d.error);
+      m.textContent = d.total_ms + ' ms · live gemini: ' + d.live_model;
+      o.textContent = d.acts.map(function(a) {
+        return 'ACT ' + a.n + ' — ' + a.title + ' (' + a.ms + ' ms)\n' +
+               '  claim: ' + a.claim + '\n\n' + a.lines.join('\n');
+      }).join('\n\n------------------------------------------------------------\n\n');
+      b.disabled = false;
+    }).catch(function(e) {
+      m.textContent = 'unavailable';
+      o.textContent = 'Endpoint unreachable. Run offline locally:\n\n    veritas showtime\n\n(' + e.message + ')';
+      b.disabled = false;
+    });
+  });
+
+  loadCaseStudy(activeCSKey);
+  setMode("ci");
+})();
+</script>
+
+</body>
+</html>

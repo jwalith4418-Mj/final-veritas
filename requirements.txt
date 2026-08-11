@@ -1,0 +1,7 @@
+# The live-demo serverless functions install the VERITAS package itself.
+# FastAPI dependencies are included for Vercel FastAPI builder entrypoint.
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.0
+.
+

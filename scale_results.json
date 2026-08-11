@@ -1,0 +1,42 @@
+[
+  {
+    "n": 100,
+    "edges": 197,
+    "propagate_ms": 0.67,
+    "dirty_root_ms": 0.12,
+    "whatif_root_ms": 0.45,
+    "propagate_us_per_node": 6.7
+  },
+  {
+    "n": 500,
+    "edges": 997,
+    "propagate_ms": 2.86,
+    "dirty_root_ms": 0.56,
+    "whatif_root_ms": 2.09,
+    "propagate_us_per_node": 5.72
+  },
+  {
+    "n": 1000,
+    "edges": 1997,
+    "propagate_ms": 3.57,
+    "dirty_root_ms": 0.82,
+    "whatif_root_ms": 2.33,
+    "propagate_us_per_node": 3.57
+  },
+  {
+    "n": 5000,
+    "edges": 9997,
+    "propagate_ms": 15.02,
+    "dirty_root_ms": 4.15,
+    "whatif_root_ms": 12.83,
+    "propagate_us_per_node": 3.0
+  },
+  {
+    "n": 10000,
+    "edges": 19997,
+    "propagate_ms": 34.46,
+    "dirty_root_ms": 7.89,
+    "whatif_root_ms": 44.68,
+    "propagate_us_per_node": 3.45
+  }
+]

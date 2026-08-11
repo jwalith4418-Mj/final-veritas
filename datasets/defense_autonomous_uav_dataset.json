@@ -1,0 +1,892 @@
+{
+  "case_study_id": "CS-DEF-004",
+  "slug": "defense_autonomous_uav",
+  "title": "Tactical UAV Flight Computer & Avionics",
+  "domain": "Defense Flight Systems & Avionics",
+  "standards_and_regulations": [
+    "DO-178C DAL-A",
+    "MIL-STD-810H",
+    "STANAG 4586"
+  ],
+  "source_document": "SRD_TacticalUAV_FlightComputer_revB.md",
+  "structured_requirements": [
+    {
+      "requirement_id": "REQ-DEF-001",
+      "section": "p5 \u00a73.1",
+      "text": "The execution latency of Flight Computer 1 shall not exceed 10 ms.",
+      "verbatim_source_quote": "The execution latency of Flight Computer 1 shall not exceed 10 ms.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Flight_Computer_1",
+      "property": "execution_latency",
+      "bound": "<= 10 ms",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-DEF-002",
+      "section": "p18 \u00a78.4",
+      "text": "The execution latency of Flight Computer 1 shall be at least 25 ms.",
+      "verbatim_source_quote": "The execution latency of Flight Computer 1 shall be at least 25 ms.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Flight_Computer_1",
+      "property": "execution_latency",
+      "bound": ">= 25 ms",
+      "seeded_defect": true,
+      "defect_class": "bound_conflict"
+    },
+    {
+      "requirement_id": "REQ-DEF-003",
+      "section": "p7 \u00a74.2",
+      "text": "The dry mass of Recon Payload shall not exceed 35 kg.",
+      "verbatim_source_quote": "The dry mass of Recon Payload shall not exceed 35 kg.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Recon_Payload",
+      "property": "dry_mass",
+      "bound": "<= 35 kg",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-DEF-004",
+      "section": "p11 \u00a76.1",
+      "text": "The endurance time of UAV Airframe shall be at least 8 h.",
+      "verbatim_source_quote": "The endurance time of UAV Airframe shall be at least 8 h.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "UAV_Airframe",
+      "property": "endurance_time",
+      "bound": ">= 8 h",
+      "seeded_defect": false
+    },
+    {
+      "requirement_id": "REQ-DEF-005",
+      "section": "p13 \u00a77.3",
+      "text": "The clearance of Radar Bay shall be at least 40 mm.",
+      "verbatim_source_quote": "The clearance of Radar Bay shall be at least 40 mm.",
+      "grounding_status": "VERBATIM_VERIFIED",
+      "entity": "Radar_Bay",
+      "property": "clearance",
+      "bound": ">= 40 mm",
+      "seeded_defect": false
+    }
+  ],
+  "celv_proposition_bindings": [
+    {
+      "requirement_id": "REQ-DEF-001",
+      "statement": "The execution latency of Flight Computer 1 shall not exceed 10 ms.",
+      "proposition_raw": "Flight_Computer_1.execution_latency <= 10[ms]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              -1,
+              100
+            ],
+            [
+              [
+                [
+                  "Flight_Computer_1.execution_latency",
+                  1,
+                  1
+                ]
+              ],
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Flight_Computer_1.execution_latency",
+          "unit": "ms",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-DEF-002",
+      "statement": "The execution latency of Flight Computer 1 shall be at least 25 ms.",
+      "proposition_raw": "Flight_Computer_1.execution_latency >= 25[ms]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              1,
+              40
+            ],
+            [
+              [
+                [
+                  "Flight_Computer_1.execution_latency",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Flight_Computer_1.execution_latency",
+          "unit": "ms",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-DEF-003",
+      "statement": "The dry mass of Recon Payload shall not exceed 35 kg.",
+      "proposition_raw": "Recon_Payload.dry_mass <= 35[kg]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              -35,
+              1
+            ],
+            [
+              [
+                [
+                  "Recon_Payload.dry_mass",
+                  1,
+                  1
+                ]
+              ],
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Recon_Payload.dry_mass",
+          "unit": "kg",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-DEF-004",
+      "statement": "The endurance time of UAV Airframe shall be at least 8 h.",
+      "proposition_raw": "UAV_Airframe.endurance_time >= 8[h]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              28800,
+              1
+            ],
+            [
+              [
+                [
+                  "UAV_Airframe.endurance_time",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "UAV_Airframe.endurance_time",
+          "unit": "h",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    },
+    {
+      "requirement_id": "REQ-DEF-005",
+      "statement": "The clearance of Radar Bay shall be at least 40 mm.",
+      "proposition_raw": "Radar_Bay.clearance >= 40[mm]",
+      "ast": [
+        "cmp",
+        "<=",
+        [
+          [
+            [
+              [],
+              1,
+              25
+            ],
+            [
+              [
+                [
+                  "Radar_Bay.clearance",
+                  1,
+                  1
+                ]
+              ],
+              -1,
+              1
+            ]
+          ],
+          [
+            [
+              [],
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Radar_Bay.clearance",
+          "unit": "mm",
+          "value": null,
+          "si_value": null,
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ]
+    }
+  ],
+  "unsat_core_witness": {
+    "type": "unsat_core",
+    "decision_procedure": "Linear Real Arithmetic / Fourier-Motzkin (veritas.celv.lra)",
+    "independent_verifier": "lra.check_core",
+    "explanation": "These 2 statements cannot all be true at once:\n  - Flight_Computer_1.execution_latency <= 10[ms]\n  - Flight_Computer_1.execution_latency >= 25[ms]",
+    "cores": [
+      {
+        "clause_literals": [
+          "Flight_Computer_1.execution_latency <= 10[ms]",
+          "Flight_Computer_1.execution_latency >= 25[ms]",
+          "Recon_Payload.dry_mass <= 35[kg]",
+          "UAV_Airframe.endurance_time >= 8[h]",
+          "Radar_Bay.clearance >= 40[mm]"
+        ],
+        "core_literals": [
+          "Flight_Computer_1.execution_latency <= 10[ms]",
+          "Flight_Computer_1.execution_latency >= 25[ms]"
+        ],
+        "core_indices": [
+          0,
+          1
+        ]
+      }
+    ],
+    "conflicting_requirement_ids": [
+      "REQ-DEF-002"
+    ]
+  },
+  "proof_certificate": {
+    "v": "2.0.0",
+    "judgment_id": "b3:b3bbcab58950840041bfc801bd6e9668c9bef07c9f6796e597d4ccb6bf66996e",
+    "judgment": {
+      "v": "2.0.0",
+      "kind": "CONSISTENCY",
+      "proposition": [
+        "and",
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                1,
+                25
+              ],
+              [
+                [
+                  [
+                    "Radar_Bay.clearance",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                1,
+                40
+              ],
+              [
+                [
+                  [
+                    "Flight_Computer_1.execution_latency",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                28800,
+                1
+              ],
+              [
+                [
+                  [
+                    "UAV_Airframe.endurance_time",
+                    1,
+                    1
+                  ]
+                ],
+                -1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                -1,
+                100
+              ],
+              [
+                [
+                  [
+                    "Flight_Computer_1.execution_latency",
+                    1,
+                    1
+                  ]
+                ],
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ],
+        [
+          "cmp",
+          "<=",
+          [
+            [
+              [
+                [],
+                -35,
+                1
+              ],
+              [
+                [
+                  [
+                    "Recon_Payload.dry_mass",
+                    1,
+                    1
+                  ]
+                ],
+                1,
+                1
+              ]
+            ],
+            [
+              [
+                [],
+                1,
+                1
+              ]
+            ]
+          ]
+        ]
+      ],
+      "bindings": [
+        {
+          "symbol": "Flight_Computer_1.execution_latency",
+          "unit": "ms",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "Radar_Bay.clearance",
+          "unit": "mm",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "Recon_Payload.dry_mass",
+          "unit": "kg",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        },
+        {
+          "symbol": "UAV_Airframe.endurance_time",
+          "unit": "h",
+          "provenance": {
+            "kind": "MISSING",
+            "locator": "",
+            "citation": "no value bound for the subject of this requirement"
+          }
+        }
+      ],
+      "assumptions": [],
+      "profile": "core"
+    },
+    "verdict": {
+      "verdict": "FAIL",
+      "assurance": "A0",
+      "margin": null,
+      "witness": {
+        "type": "unsat_core",
+        "cores": [
+          {
+            "clause_literals": [
+              "Flight_Computer_1.execution_latency <= 10[ms]",
+              "Flight_Computer_1.execution_latency >= 25[ms]",
+              "Recon_Payload.dry_mass <= 35[kg]",
+              "UAV_Airframe.endurance_time >= 8[h]",
+              "Radar_Bay.clearance >= 40[mm]"
+            ],
+            "core_literals": [
+              "Flight_Computer_1.execution_latency <= 10[ms]",
+              "Flight_Computer_1.execution_latency >= 25[ms]"
+            ],
+            "core_indices": [
+              0,
+              1
+            ]
+          }
+        ],
+        "explanation": "These 2 statements cannot all be true at once:\n  - Flight_Computer_1.execution_latency <= 10[ms]\n  - Flight_Computer_1.execution_latency >= 25[ms]"
+      },
+      "missing": [],
+      "reason": "UNSATISFIABLE",
+      "interval": null,
+      "proof": {
+        "type": "unsat_core",
+        "cores": [
+          {
+            "clause_literals": [
+              "Flight_Computer_1.execution_latency <= 10[ms]",
+              "Flight_Computer_1.execution_latency >= 25[ms]",
+              "Recon_Payload.dry_mass <= 35[kg]",
+              "UAV_Airframe.endurance_time >= 8[h]",
+              "Radar_Bay.clearance >= 40[mm]"
+            ],
+            "core_literals": [
+              "Flight_Computer_1.execution_latency <= 10[ms]",
+              "Flight_Computer_1.execution_latency >= 25[ms]"
+            ],
+            "core_indices": [
+              0,
+              1
+            ]
+          }
+        ],
+        "rechecked": true
+      },
+      "checker": "L2.lra",
+      "checker_version": "1.0.0"
+    },
+    "assurance": "A0",
+    "conditions": [],
+    "derivation": [
+      {
+        "stage": "canonicalisation",
+        "detail": "C(J) = b3:b3bbcab5895; fragment QF_LRA",
+        "assurance": "A0",
+        "preservation": "by-construction"
+      },
+      {
+        "stage": "planning",
+        "detail": "policy b3:af0e715c107 -> L0.units>L2.lra",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "L0.units",
+        "detail": "PASS at A0",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "L2.lra",
+        "detail": "FAIL (UNSATISFIABLE) at A0",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "verdict-selection",
+        "detail": "selected L2.lra -> FAIL",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      },
+      {
+        "stage": "faithfulness",
+        "detail": "authored directly in CEL-V; no NL bridge crossed",
+        "assurance": "A0",
+        "preservation": "not-applicable"
+      }
+    ],
+    "replay": {
+      "judgment": {
+        "v": "2.0.0",
+        "kind": "CONSISTENCY",
+        "proposition": [
+          "and",
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  1,
+                  25
+                ],
+                [
+                  [
+                    [
+                      "Radar_Bay.clearance",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  1,
+                  40
+                ],
+                [
+                  [
+                    [
+                      "Flight_Computer_1.execution_latency",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  28800,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "UAV_Airframe.endurance_time",
+                      1,
+                      1
+                    ]
+                  ],
+                  -1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  -1,
+                  100
+                ],
+                [
+                  [
+                    [
+                      "Flight_Computer_1.execution_latency",
+                      1,
+                      1
+                    ]
+                  ],
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          [
+            "cmp",
+            "<=",
+            [
+              [
+                [
+                  [],
+                  -35,
+                  1
+                ],
+                [
+                  [
+                    [
+                      "Recon_Payload.dry_mass",
+                      1,
+                      1
+                    ]
+                  ],
+                  1,
+                  1
+                ]
+              ],
+              [
+                [
+                  [],
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ]
+        ],
+        "bindings": [
+          {
+            "symbol": "Flight_Computer_1.execution_latency",
+            "unit": "ms",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "Radar_Bay.clearance",
+            "unit": "mm",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "Recon_Payload.dry_mass",
+            "unit": "kg",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          },
+          {
+            "symbol": "UAV_Airframe.endurance_time",
+            "unit": "h",
+            "provenance": {
+              "kind": "MISSING",
+              "locator": "",
+              "citation": "no value bound for the subject of this requirement"
+            }
+          }
+        ],
+        "assumptions": [],
+        "profile": "core"
+      },
+      "seed": 0,
+      "checker_id": "L2.lra",
+      "checker_version": "1.0.0",
+      "policy_table_hash": "b3:af0e715c10733c333f41f7a6452713dff3a941e9314b8e250e8bb77971b1b881",
+      "library_snapshot": "b3:033bd6cdd89de9c32c82b9202b6694be8611c03bea7635c9e7f35879ba57e2a2",
+      "runtime_digest": "b3:225df15914568de7bae1eb3fddf99f44728bedf9d1e806110050b05486c20a9d",
+      "timeout_steps": 20000
+    },
+    "frontier": [
+      {
+        "kind": "library",
+        "ref": "certified.constants",
+        "version": "b3:033bd6cdd89de9c"
+      }
+    ],
+    "epoch": "e0",
+    "id": "b3:d9f4f80d58420feac42dde36a15df44d83696205ba38b129f930bd9ada199108",
+    "attestations": [],
+    "validity": "current",
+    "rendered": "(Flight_Computer_1.execution_latency <= 10[ms] and Flight_Computer_1.execution_latency >= 25[ms] and Recon_Payload.dry_mass <= 35[kg] and UAV_Airframe.endurance_time >= 8[h] and Radar_Bay.clearance >= 40[mm])",
+    "kind_question": "Are these assertions mutually satisfiable?",
+    "assurance_meaning": "Proved: a theorem of the declared theory, with an independently checkable proof object.",
+    "trust_boundary_step": null,
+    "reading": "FAIL for a CONSISTENCY judgment (Are these assertions mutually satisfiable?) at assurance A0 (Proved: a theorem of the declared theory, with an independently checkable proof object.) \u2014 reproducible from replay bundle b3:7499e28db49, unconditionally, as of epoch e0."
+  },
+  "metrics_payload": {
+    "case_study_id": "CS-DEF-004",
+    "total_statements_processed": 5,
+    "readable_statements": 5,
+    "formalized_coverage_percent": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "false_positives": 0,
+    "seeded_defects_count": 1,
+    "detected_defects_count": 1,
+    "solver_execution_time_ms": 8.292,
+    "assurance_class": "A0",
+    "assurance_meaning": "Proved: a theorem of the declared theory, with an independently checkable proof object.",
+    "verdict_kind": "FAIL",
+    "certificate_id": "b3:d9f4f80d58420feac42dde36a15df44d83696205ba38b129f930bd9ada199108",
+    "replay_policy_hash": "b3:af0e715c10733c333f41f7a6452713dff3a941e9314b8e250e8bb77971b1b881",
+    "offline_replay_survived": true
+  }
+}

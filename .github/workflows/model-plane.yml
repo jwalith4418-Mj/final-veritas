@@ -1,0 +1,76 @@
+# The untrusted model plane, checked on every push — without an API key.
+#
+# This workflow exists to make one claim mechanically true rather than
+# documented: *every safety property of the model integration is testable
+# offline*. The transport is injected, so the whole plane — retries, structured
+# output, the grounding firewall, the repair loop, the SMT equivalence gate,
+# the prefilter's soundness baseline — runs with no key, no network and no
+# mocking library. A safety property you can only test with a credit card is a
+# safety property nobody re-tests after a refactor.
+name: Model plane
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -e ".[dev,cbor,api]"
+
+      - name: No key is present, on purpose
+        run: |
+          test -z "${GEMINI_API_KEY:-}" || { echo "this job must run keyless"; exit 1; }
+          veritas model-status
+
+      - name: The untrusted plane, tested offline
+        run: python -m pytest tests/test_untrusted_plane.py -q -rs
+
+      - name: Swapping the vendor moves no verdict
+        # The safety property, not a compatibility check: the whole demo is run
+        # through google, openai and anthropic wire formats and the acts must come
+        # back byte-identical. A verdict that moved with the vendor would prove the
+        # model had reached the trust path.
+        run: python -m pytest tests/test_provider_interchange.py -q -rs
+
+      - name: The trust boundary holds
+        # These are the tests that assert the *absence* of code paths: the verdict
+        # plane cannot import the untrusted plane, and that plane cannot name a
+        # verdict type. If either regresses the build must go red immediately.
+        run: |
+          python -m pytest tests/test_purity.py -q \
+            -k "cannot_even_import or cannot_name_a_verdict or declares_why_it_is_untrusted"
+
+      - name: The demo runs with no key and no network
+        run: |
+          veritas showtime --html /tmp/showtime.html --json /tmp/showtime.json
+          python - <<'PY'
+          import json
+          d = json.load(open("/tmp/showtime.json"))
+          assert d["live_model"] is False, "keyless run must report recorded mode"
+          acts = {a["n"]: a for a in d["acts"]}
+          assert len(acts) == 5, f"expected 5 acts, got {len(acts)}"
+          # Act 3 is the load-bearing one: a rejected repair must be visible.
+          assert "REJECT" in "\n".join(acts[3]["lines"]), \
+              "the solver must reject at least one proposal, and it must be shown"
+          print("showtime OK:", d["total_ms"], "ms")
+          PY
+
+      - name: The firewall fires on demand
+        run: |
+          veritas narrate examples/requirements.md --prove-firewall | tee /tmp/fw.txt
+          grep -q "published: NO" /tmp/fw.txt
+
+      - name: Evidence packs declare what they do not cover
+        run: |
+          for std in iso26262 do178c iec61508 euaiact; do
+            veritas evidence-pack "$std" examples/requirements.md --out "/tmp/$std.md"
+            grep -q "NOT_ADDRESSED" "/tmp/$std.md" || { echo "$std claims full coverage"; exit 1; }
+          done

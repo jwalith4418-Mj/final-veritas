@@ -1,0 +1,27 @@
+{
+  "seed": 1,
+  "n_docs": 24,
+  "precision": 1.0,
+  "recall": 1.0,
+  "per_class_recall": {
+    "bound_conflict": 1.0,
+    "missing_obligation": 1.0,
+    "unit_conversion_violation": 1.0,
+    "value_violates_bound": 1.0
+  },
+  "true_positives": 48,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "clean_docs": 24,
+  "clean_docs_with_findings": 0,
+  "coverage_on_readable": 1.0,
+  "statements_seen": 575,
+  "statements_formalised": 432,
+  "certificates": 624,
+  "replayed": 624,
+  "replay_ok": 624,
+  "elapsed_s": 2.122529030999999,
+  "statements_per_s": 270.9032440084445,
+  "deterministic": true,
+  "finding_digest": "b3:a4f5a7962addfa78682e67210f65c29e"
+}
