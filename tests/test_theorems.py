@@ -427,6 +427,32 @@ def test_T6_anchored_prefix_is_the_largest_anchor():
     assert led.anchored_prefix == 6
 
 
+def test_T6_dump_seal_only_anchors_when_needed(tmp_path):
+    """`dump(seal=...)` anchors iff sealing is requested and unanchored history
+    exists. This kills `seal and ...` -> `seal or ...` and the `<` flips in that
+    guard."""
+    from veritas.judgment.ledger import Ledger
+
+    # seal=False must not append a local anchor even with unanchored leaves.
+    u = Ledger()
+    for i in range(2):
+        u.record_certificate(f"b3:{i:064x}", "e0")
+    up = tmp_path / "unsealed.json"
+    u.dump(up, seal=False)
+    assert len(Ledger.load(up).anchors) == 0
+
+    # seal=True must append exactly one anchor, then stay idempotent.
+    s = Ledger()
+    for i in range(2):
+        s.record_certificate(f"b3:{i:064x}", "e0")
+    sp = tmp_path / "sealed.json"
+    s.dump(sp, seal=True)
+    s1 = Ledger.load(sp)
+    assert len(s1.anchors) == 1
+    s1.dump(sp, seal=True)
+    assert len(Ledger.load(sp).anchors) == 1
+
+
 # ------------------------------------------------------------------ Theorem 7
 
 

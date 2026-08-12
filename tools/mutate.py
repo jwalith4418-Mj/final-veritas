@@ -563,6 +563,29 @@ def run_suite(timeout: int = 60) -> bool:
             anc.record_certificate(f"b3:{i:064x}", "e0")
         anc.anchor("e1")
         check(anc.anchored_prefix == 6)
+        # dump(seal=...): seal controls anchoring, and a fully-anchored ledger
+        # is not re-anchored (kills and->or and the `<` flips on that guard).
+        import tempfile
+        import json as _json
+        unsealed = Ledger()
+        for i in range(2):
+            unsealed.record_certificate(f"b3:{i:064x}", "e0")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "u.json"
+            unsealed.dump(p, seal=False)
+            u = _json.loads(p.read_text(encoding="utf-8"))
+            check(len(u["anchors"]) == 0)
+        sealed = Ledger()
+        for i in range(2):
+            sealed.record_certificate(f"b3:{i:064x}", "e0")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "s.json"
+            sealed.dump(p, seal=True)
+            s = _json.loads(p.read_text(encoding="utf-8"))
+            check(len(s["anchors"]) == 1)
+            sealed.dump(p, seal=True)
+            s2 = _json.loads(p.read_text(encoding="utf-8"))
+            check(len(s2["anchors"]) == 1)
 
         # T6b: Merkle root + inclusion proofs (catches _merkle_root loop bound,
         # proof-path parity, and verify_inclusion comparisons). Odd tree size on
