@@ -134,5 +134,4 @@ tests/test_theorems.py
 tests/test_trust_gain_scheduler.py
 tests/test_untrusted_plane.py
 tests/test_v5_primitives.py
-tests/test_vercel_deployment.py
 tests/test_web_data_is_honest.py
