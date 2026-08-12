@@ -228,7 +228,7 @@ actually loses spacecraft.
 
 ```bash
 python -m pip install -e ".[dev]"   # Python 3.11+
-python -m pytest                    # 1186 passed, 0 skipped
+python -m pytest                    # 1220 passed, 0 skipped
 ```
 
 Zero required dependencies for the deterministic plane — which is what makes
