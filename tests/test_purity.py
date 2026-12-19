@@ -66,6 +66,14 @@ UNTRUSTED_PLANE = {
     # encoders, and the day one of them learns to read a verdict field is the
     # day this list should have to change.
     "untrusted/providers.py",
+    # Coding orchestration records process observations, never formal verdicts.
+    # The existing import-edge and forbidden-verdict-type guards also cover it.
+    "untrusted/coding/__init__.py", "untrusted/coding/nebius.py",
+    "untrusted/coding/workspace.py", "untrusted/coding/runner.py",
+    "untrusted/coding/agent.py", "untrusted/coding/cli.py",
+    "untrusted/coding/review.py",
+    "untrusted/coding/budget.py",
+    "untrusted/coding/service.py",
     # Presentation layers. `showtime.py` is a peer of `demo.py` that additionally
     # times itself; `certification/packs.py` stamps an export with the hour it was
     # generated. Neither is on the path from evidence to verdict.

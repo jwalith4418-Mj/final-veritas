@@ -1,4 +1,40 @@
-# VERITAS
+# VERITAS — Nebius × NVIDIA coding agent
+
+VERITAS generates candidate patches with **NVIDIA Nemotron through Nebius Token
+Factory**, executes caller-defined checks, detects failures, retries using those
+failures, and explains the recorded evidence. It exports reviewable patches and
+logs without changing the source repository. Model output stays in the existing
+untrusted plane; check results are observations, never formal certificates.
+
+```bash
+pip install -e ".[dev,api]"
+# Set NEBIUS_API_KEY in your environment; never commit the key.
+export NEBIUS_BUDGET_USD=0.10  # example cumulative reservation limit in USD
+veritas agent status --probe
+docker pull python:3.12-slim
+python tools/coding_demo.py --workspace ../cart-demo --output ../cart-evidence
+veritas agent verify ../cart-evidence
+veritas agent review ../cart-evidence --output ../patch-review.html
+# Start the local task and review interface at http://127.0.0.1:8766/
+veritas agent serve --repo ../cart-demo
+```
+
+The live coding workflow requires a real Nebius key and makes real runtime
+inference calls. There is no offline model fallback. The older `showtime`
+command below is a separate requirement-verification demonstration.
+
+See [coding-agent setup and architecture](docs/CODING_AGENT.md),
+[hackathon demo and evidence checklist](docs/NEBIUS_NVIDIA.md), and
+[the example task](examples/coding/task.json). The coding executor runs locally
+with Docker; the existing serverless website does not execute coding jobs.
+
+The offline patch-review page shows real candidate diffs, baseline and candidate
+logs, model receipts, explanations and local review notes. Reproduce varied
+historical repository bugs with the [evaluation harness](docs/CODING_EVALUATION.md)
+and follow the [three-minute demo](docs/CODING_DEMO.md). Its results are a small
+development sample; implementation test counts do not measure agent solve rate.
+
+## Existing requirement-verification engine
 
 ### AI writes the engineering spec. A theorem prover decides whether to believe it.
 
@@ -208,7 +244,7 @@ actually loses spacecraft.
 
 ```bash
 python -m pip install -e ".[dev]"   # Python 3.11+
-python -m pytest                    # 1220 passed, 0 skipped
+python -m pytest                    # 1361 passed, 0 skipped
 ```
 
 Zero required dependencies for the deterministic plane — which is what makes

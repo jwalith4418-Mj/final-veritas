@@ -25,11 +25,6 @@ import hashlib
 from fractions import Fraction
 from typing import Any, Dict, List
 
-try:  # optional cross-check only; the deterministic plane has zero dependencies
-    import cbor2 as _cbor2  # type: ignore
-except ImportError:  # pragma: no cover - environment without the optional extra
-    _cbor2 = None
-
 from .ast import (
     Add,
     And,
@@ -306,10 +301,9 @@ def _canon(p: Prop) -> Any:
     if isinstance(p, Or):
         return ["or", *_flatten_sorted(p, Or)]
     if isinstance(p, Not):
-        inner = p.arg
-        if isinstance(inner, Not):
-            return _canon(inner.arg)
-        return ["not", _canon(inner)]
+        if isinstance(p.arg, Not):
+            return _canon(p.arg.arg)
+        return ["not", _canon(p.arg)]
     raise TypeError(f"unhandled prop {type(p).__name__}")
 
 

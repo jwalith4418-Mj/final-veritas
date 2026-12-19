@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Tuple
+from typing import Tuple, TypeGuard
 
 from .dimensions import Dimension
 
@@ -205,7 +205,7 @@ class AffineError(TypeError):
     """An offset-unit literal used where only a vector quantity is meaningful."""
 
 
-def _is_affine_point(t: "Term") -> bool:
+def _is_affine_point(t: object) -> TypeGuard[Const]:
     if not isinstance(t, Const):
         return False
     u = t.source_unit
@@ -250,8 +250,8 @@ def check_affine_wellformed(node: object) -> None:
         check_affine_wellformed(node.inner)
         return
     if isinstance(node, Rollup):
-        for a in node.terms:
-            _reject_affine(a, top=True)
+        for term in node.terms:
+            _reject_affine(term, top=True)
         _reject_affine(node.rhs, top=True)
         return
     if isinstance(node, Monotone):

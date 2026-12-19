@@ -534,6 +534,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
+    from .untrusted.coding.cli import register as register_coding_agent
+
+    register_coding_agent(sub)
+
     p = sub.add_parser("ci", help="run in a pull request; emit SARIF; exit non-zero on FAIL")
     p.add_argument("file")
     p.add_argument("--sarif", help="write SARIF 2.1.0 here")

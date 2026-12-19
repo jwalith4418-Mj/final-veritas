@@ -50,7 +50,7 @@
       "destination": "/web/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/web/$1"
     }
   ]

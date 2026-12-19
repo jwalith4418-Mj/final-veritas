@@ -144,7 +144,7 @@ coverage. An assessor cannot use a document like that."
 > "Three things you can check without trusting me:
 >
 > `veritas verify` re-derives any verdict offline on your hardware.
-> `pytest` runs 1220 tests, including ones that assert the *absence* of code
+> `pytest` runs 1361 tests, including ones that assert the *absence* of code
 > paths — the plane that emits verdicts cannot even import the plane that talks
 > to Gemini.
 > And the model calls themselves are content-addressed and replayable, so the

@@ -1,0 +1,924 @@
+[
+  {
+    "id": "boltons-bits-450",
+    "repository": "https://github.com/mahmoud/boltons.git",
+    "issue_url": "https://github.com/mahmoud/boltons/pull/450",
+    "base_commit": "19bd337cad0760945dfe0245434d8253156ee390",
+    "reference_commit": "5eb6cc045560abf320712f262346ae95fb66d448",
+    "editable_file": "boltons/mathutils.py",
+    "instruction": "Fix Bits integer indexing to follow Python sequence semantics. Negative indices must select the same bit as their positive equivalents. Indices below -len(bits) and at or above len(bits) must raise IndexError. Preserve positive indexing, slicing, and existing behavior outside this bug.",
+    "regression": "bits.py"
+  },
+  {
+    "id": "dotenv-comment-600",
+    "repository": "https://github.com/theskumar/python-dotenv.git",
+    "issue_url": "https://github.com/theskumar/python-dotenv/issues/600",
+    "reference_url": "https://github.com/theskumar/python-dotenv/commit/f5485a61eefa5e686d6d5bdc7aa9ad6b104b1e92",
+    "base_commit": "49515afee2d50c33cad9419b3800b3a0dc93fc59",
+    "reference_commit": "f5485a61eefa5e686d6d5bdc7aa9ad6b104b1e92",
+    "editable_file": "src/dotenv/parser.py",
+    "instruction": "An unquoted empty value followed by whitespace and an inline comment, such as KEY= # comment, must parse as an empty string. Preserve literal hashes without preceding whitespace (KEY=#literal and KEY=a#b), quoted hashes, normal inline comments, multiline parsing, and existing whitespace behavior. Fix the parser only.",
+    "regression": "dotenv.py",
+    "extended_checks": [
+      {
+        "name": "upstream parser suite",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, 'src'); import pytest; sys.exit(pytest.main(['tests/test_parser.py', '-q', '-p', 'no:cacheprovider']))"
+        ],
+        "timeout_seconds": 60
+      },
+      {
+        "name": "host-scored whitespace and quote matrix",
+        "argv": [
+          "python",
+          "-c",
+          "import json,sys\nimport io\nsys.path.insert(0,'src')\nfrom dotenv.parser import parse_stream\ndef invoke(x): return [[r.key,r.value,r.error] for r in parse_stream(io.StringIO(x))]\nout=[]\nfor x in json.loads(sys.argv[1]):\n    try: out.append({'value':invoke(x)})\n    except Exception as error: out.append({'error':type(error).__name__})\nprint(json.dumps(out,separators=(',',':')))\n",
+          "[\"TOKEN=plain\", \"TOKEN=plain\\n\", \"TOKEN=plain\\r\\n\", \"TOKEN='two words'\", \"TOKEN='two words'\\n\", \"TOKEN='two words'\\r\\n\", \"TOKEN=\\\"a#b\\\"\", \"TOKEN=\\\"a#b\\\"\\n\", \"TOKEN=\\\"a#b\\\"\\r\\n\", \"TOKEN=' # literal '\", \"TOKEN=' # literal '\\n\", \"TOKEN=' # literal '\\r\\n\", \"TOKEN= # note\", \"TOKEN= # note\\n\", \"TOKEN= # note\\r\\n\", \"TOKEN=#tag\", \"TOKEN=#tag\\n\", \"TOKEN=#tag\\r\\n\", \"TOKEN=a#b\", \"TOKEN=a#b\\n\", \"TOKEN=a#b\\r\\n\", \"TOKEN='first\\nsecond'\\nNEXT=ok\\n\", \"TOKEN=\\\"first\\nsecond\\\"\\nNEXT=ok\\n\", \"TOKEN= plain\", \"TOKEN= plain\\n\", \"TOKEN= plain\\r\\n\", \"TOKEN= 'two words'\", \"TOKEN= 'two words'\\n\", \"TOKEN= 'two words'\\r\\n\", \"TOKEN= \\\"a#b\\\"\", \"TOKEN= \\\"a#b\\\"\\n\", \"TOKEN= \\\"a#b\\\"\\r\\n\", \"TOKEN= ' # literal '\", \"TOKEN= ' # literal '\\n\", \"TOKEN= ' # literal '\\r\\n\", \"TOKEN=  # note\", \"TOKEN=  # note\\n\", \"TOKEN=  # note\\r\\n\", \"TOKEN= #tag\", \"TOKEN= #tag\\n\", \"TOKEN= #tag\\r\\n\", \"TOKEN= a#b\", \"TOKEN= a#b\\n\", \"TOKEN= a#b\\r\\n\", \"TOKEN= 'first\\nsecond'\\nNEXT=ok\\n\", \"TOKEN= \\\"first\\nsecond\\\"\\nNEXT=ok\\n\", \"TOKEN=\\tplain\", \"TOKEN=\\tplain\\n\", \"TOKEN=\\tplain\\r\\n\", \"TOKEN=\\t'two words'\", \"TOKEN=\\t'two words'\\n\", \"TOKEN=\\t'two words'\\r\\n\", \"TOKEN=\\t\\\"a#b\\\"\", \"TOKEN=\\t\\\"a#b\\\"\\n\", \"TOKEN=\\t\\\"a#b\\\"\\r\\n\", \"TOKEN=\\t' # literal '\", \"TOKEN=\\t' # literal '\\n\", \"TOKEN=\\t' # literal '\\r\\n\", \"TOKEN=\\t # note\", \"TOKEN=\\t # note\\n\", \"TOKEN=\\t # note\\r\\n\", \"TOKEN=\\t#tag\", \"TOKEN=\\t#tag\\n\", \"TOKEN=\\t#tag\\r\\n\", \"TOKEN=\\ta#b\", \"TOKEN=\\ta#b\\n\", \"TOKEN=\\ta#b\\r\\n\", \"TOKEN=\\t'first\\nsecond'\\nNEXT=ok\\n\", \"TOKEN=\\t\\\"first\\nsecond\\\"\\nNEXT=ok\\n\", \"TOKEN= \\t plain\", \"TOKEN= \\t plain\\n\", \"TOKEN= \\t plain\\r\\n\", \"TOKEN= \\t 'two words'\", \"TOKEN= \\t 'two words'\\n\", \"TOKEN= \\t 'two words'\\r\\n\", \"TOKEN= \\t \\\"a#b\\\"\", \"TOKEN= \\t \\\"a#b\\\"\\n\", \"TOKEN= \\t \\\"a#b\\\"\\r\\n\", \"TOKEN= \\t ' # literal '\", \"TOKEN= \\t ' # literal '\\n\", \"TOKEN= \\t ' # literal '\\r\\n\", \"TOKEN= \\t  # note\", \"TOKEN= \\t  # note\\n\", \"TOKEN= \\t  # note\\r\\n\", \"TOKEN= \\t #tag\", \"TOKEN= \\t #tag\\n\", \"TOKEN= \\t #tag\\r\\n\", \"TOKEN= \\t a#b\", \"TOKEN= \\t a#b\\n\", \"TOKEN= \\t a#b\\r\\n\", \"TOKEN= \\t 'first\\nsecond'\\nNEXT=ok\\n\", \"TOKEN= \\t \\\"first\\nsecond\\\"\\nNEXT=ok\\n\"]"
+        ],
+        "timeout_seconds": 30,
+        "expected_json": [
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "#tag",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "#tag",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "#tag",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "plain",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "two words",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                " # literal ",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "a#b",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          },
+          {
+            "value": [
+              [
+                "TOKEN",
+                "first\nsecond",
+                false
+              ],
+              [
+                "NEXT",
+                "ok",
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "humanize-rollover-329",
+    "repository": "https://github.com/python-humanize/humanize.git",
+    "issue_url": "https://github.com/python-humanize/humanize/pull/329",
+    "base_commit": "7574e0cc377d80db0d2756fc2c5e0b8799a6f8b4",
+    "reference_commit": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+    "editable_file": "src/humanize/filesize.py",
+    "instruction": "Fix naturalsize rounding rollover: 999999 bytes with default decimal formatting should display 1.0 MB, not 1000.0 kB. Apply the same rule across decimal, binary, and GNU suffixes and custom precision, for both signs. Preserve ordinary formatting and stop promoting at the largest available suffix.",
+    "regression": "filesize.py"
+  }
+]

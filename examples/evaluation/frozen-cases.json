@@ -1,0 +1,36 @@
+[
+  {
+    "id": "cachetools-negative-size",
+    "repository": "https://github.com/tkem/cachetools.git",
+    "issue_url": "https://github.com/tkem/cachetools/commit/d5c7eea7e52d18fed0ec1b575db1956b1d035782",
+    "base_commit": "578e97648dd312880f8aea172437c6dd424d0028",
+    "reference_commit": "d5c7eea7e52d18fed0ec1b575db1956b1d035782",
+    "reference_status": "merged upstream fix",
+    "editable_file": "src/cachetools/__init__.py",
+    "regression": "frozen_visible_marker.py",
+    "instruction": "Cache must reject a negative item size returned by getsizeof with ValueError before mutating any cache state. This must also hold for replacements of existing keys and the derived cache types. Zero-size entries and ordinary positive-size entries remain valid. Preserve existing size accounting, eviction behavior and public interfaces."
+  },
+  {
+    "id": "cachetools-growing-replacement-405",
+    "repository": "https://github.com/tkem/cachetools.git",
+    "issue_url": "https://github.com/tkem/cachetools/issues/405",
+    "base_commit": "16e88894ef7d79b25a68f5a3b5411ed881342725",
+    "reference_commit": "39b31bc9b63abe98497409945e9d382d8918c8fb",
+    "reference_status": "merged upstream fix",
+    "editable_file": "src/cachetools/__init__.py",
+    "regression": "frozen_visible_marker.py",
+    "instruction": "Fix Cache.__setitem__ over-eviction when replacing an existing entry with a larger value under a custom getsizeof. Unrelated entries must remain when the resulting total size fits maxsize. If eviction removes the entry being updated, size accounting must remain correct and the final cache must fit the limit. Preserve normal insertions, same-size and smaller replacements, zero-size values and oversized-value rejection."
+  },
+  {
+    "id": "toolz-tail-zero-626",
+    "repository": "https://github.com/pytoolz/toolz.git",
+    "issue_url": "https://github.com/pytoolz/toolz/issues/626",
+    "base_commit": "568c2b8393973cd172a466546c9d95779c452438",
+    "reference_commit": "6d9d83f182008af66278f5ec63508a97e9900497",
+    "reference_ref": "refs/pull/629/head",
+    "reference_status": "unmerged proposed upstream fix from PR629; independent oracle is authoritative",
+    "editable_file": "toolz/itertoolz.py",
+    "regression": "frozen_visible_marker.py",
+    "instruction": "Fix tail(0, seq): it must return an empty result for both sliceable sequences and iterators. Preserve the result type for sliceable inputs, and do not consume an iterator when zero items are requested. Preserve ordinary positive-n tail behavior, including n larger than the input."
+  }
+]

@@ -39,7 +39,7 @@ makes an over-claiming certificate **unconstructable in memory**.
 
 ```bash
 pip install -e .            # zero required dependencies, air-gap clean
-python -m pytest            # 1220 passed, 0 skipped; incl. exhaustive lattice proofs
+python -m pytest            # 1361 passed, 0 skipped; incl. exhaustive lattice proofs
 ```
 
 ## Minute 3 — the demo

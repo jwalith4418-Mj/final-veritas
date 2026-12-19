@@ -1,0 +1,10 @@
+{
+  "instruction": "Repair checkout_total so the discount is interpreted as a percentage from 0 to 100. Preserve input validation, empty-cart behavior, and rounding to two decimals.",
+  "context_files": ["cart.py", "tests/test_cart.py"],
+  "editable_files": ["cart.py"],
+  "checks": [
+    {"name": "checkout regression suite", "argv": ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"], "timeout_seconds": 30},
+    {"name": "source syntax", "argv": ["python", "-B", "-c", "import ast,pathlib; ast.parse(pathlib.Path('cart.py').read_text())"], "timeout_seconds": 10}
+  ],
+  "max_attempts": 3
+}

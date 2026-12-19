@@ -80,12 +80,12 @@ class Dimension:
     # ---- construction -------------------------------------------------
 
     @staticmethod
-    def of(**kwargs: object) -> "Dimension":
+    def of(**kwargs: int | float | str | Fraction) -> "Dimension":
         acc: Dict[str, Fraction] = {}
         for k, v in kwargs.items():
             if k not in BASE_DIMS:
                 raise DimensionError(f"unknown base dimension {k!r}")
-            f = Fraction(v)  # type: ignore[arg-type]
+            f = Fraction(v)
             if f != 0:
                 acc[k] = f
         return Dimension(Dimension._norm(acc))

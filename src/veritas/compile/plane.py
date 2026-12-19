@@ -241,7 +241,7 @@ class NVersionCompiler:
                 candidates=tuple(cands),
                 method="no_semantic_majority" if distinct > 1 else "insufficient_agreement",
                 display=tuple(
-                    render_prop(g[0].proposition)  # type: ignore[arg-type]
+                    render_prop(g[0].proposition)
                     for g in groups
                     if g[0].proposition is not None
                 ),

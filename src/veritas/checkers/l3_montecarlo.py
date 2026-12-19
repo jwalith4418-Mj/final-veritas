@@ -24,7 +24,7 @@ import hashlib
 import struct
 from functools import lru_cache
 from fractions import Fraction
-from typing import Optional, Tuple
+from typing import Optional, Tuple, TypedDict
 
 from ..celv.ast import ProbBound
 from ..judgment.model import Distribution, Judgment, Verdict
@@ -267,6 +267,12 @@ _Z_TABLE = {
 }
 
 
+class _CheckerFields(TypedDict):
+    interval: tuple[str, str]
+    checker: str
+    checker_version: str
+
+
 class L3MonteCarloChecker:
     id = "L3.mc"
     version = "1.0.0"
@@ -293,9 +299,9 @@ class L3MonteCarloChecker:
             raise ValueError(f"sample budget must be positive; got {n}")
         hits = 0
         fixed = {
-            b.symbol: Interval.point(b.si_value)
+            b.symbol: Interval.point(value)
             for b in j.bindings
-            if b.value is not None
+            if (value := b.si_value) is not None
         }
         for b in j.bindings:
             if b.interval is not None:
@@ -328,18 +334,17 @@ class L3MonteCarloChecker:
 
         decided = _decide(op, lo, hi, bound)
         ci = (str(lo), str(hi))
-        common = dict(
+        common: _CheckerFields = dict(
             interval=ci,
             checker=self.id,
             checker_version=self.version,
-            proof=None,
         )
         if decided is None:
             return Verdict(
                 VerdictKind.INCONCLUSIVE,
                 Assurance.A2,
                 reason="CI_STRADDLES_THRESHOLD",
-                **common,
+                proof=None, **common,
             )
         est = {
             "type": "monte_carlo",
@@ -351,8 +356,8 @@ class L3MonteCarloChecker:
             "seed": req.seed,
         }
         if decided:
-            return Verdict(VerdictKind.PASS, Assurance.A2, witness=None, **{**common, "proof": est})
-        return Verdict(VerdictKind.FAIL, Assurance.A2, witness=est, **common)
+            return Verdict(VerdictKind.PASS, Assurance.A2, witness=None, proof=est, **common)
+        return Verdict(VerdictKind.FAIL, Assurance.A2, witness=est, proof=None, **common)
 
     def _bracket_check(self, j: Judgment, lo: Fraction, hi: Fraction) -> None:
         """§6.3 redundancy rule: bracket the estimate by an L1 enclosure where

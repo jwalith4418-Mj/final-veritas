@@ -17,7 +17,7 @@ dependencies = []
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn>=0.27", "pydantic>=2.0"]
 cbor = ["cbor2>=5.6"]
-dev = ["pytest>=8.0", "cbor2>=5.6", "coverage>=7.0"]
+dev = ["pytest>=8.0", "cbor2>=5.6", "coverage>=7.0", "httpx>=0.27", "httpx2>=2.0"]
 
 [project.scripts]
 veritas = "veritas.cli:main"
@@ -29,6 +29,8 @@ where = ["src"]
 veritas = [
     "py.typed",
     "measured.json",
+    "untrusted/coding/review.html",
+    "untrusted/coding/workbench.html",
 ]
 
 [tool.coverage.run]
